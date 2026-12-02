@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <title>Platform Operator Console | SECURE-LOGIN</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body class="bg-[#050811] text-slate-100 font-sans min-h-screen antialiased flex flex-col">
+
+    <!-- Top Admin Header -->
+    <header class="border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-xl px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-rose-500/10 text-rose-400 flex items-center justify-center text-sm border border-rose-500/20">
+                <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <div>
+                <span class="text-sm font-bold text-white flex items-center gap-1.5">
+                    SECURE-LOGIN <span class="text-rose-400 text-xs font-mono font-normal">ADMIN CONSOLE</span>
+                </span>
+                <span class="text-[10px] text-slate-500 font-mono">Session ID: {{ admin.id }} &bull; Role: {{ admin.role }}</span>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-4">
+            <span class="text-xs text-slate-400 font-mono">{{ admin.email }}</span>
+            <button onclick="logoutAdmin()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-medium border border-slate-800 transition">
+                Exit Console
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="flex-grow flex flex-col lg:flex-row p-6 gap-6 max-w-7xl mx-auto w-full">
+        
+        <!-- Sidebar Tabs -->
+        <div class="w-full lg:w-64 space-y-1 shrink-0">
+            <button onclick="showAdminTab('overview')" id="nav-overview" class="w-full py-2.5 px-4 rounded-xl text-left text-xs font-semibold flex items-center gap-3 transition bg-slate-800 text-rose-400">
+                <i class="fa-solid fa-gauge-high w-4"></i> Overview
+            </button>
+            <button onclick="showAdminTab('users')" id="nav-users" class="w-full py-2.5 px-4 rounded-xl text-left text-xs font-semibold flex items-center gap-3 transition text-slate-400 hover:text-white hover:bg-slate-900">
+                <i class="fa-solid fa-users w-4"></i> Users &amp; Accounts
+            </button>
+            <button onclick="showAdminTab('biometrics')" id="nav-biometrics" class="w-full py-2.5 px-4 rounded-xl text-left text-xs font-semibold flex items-center gap-3 transition text-slate-400 hover:text-white hover:bg-slate-900">
+                <i class="fa-solid fa-fingerprint w-4"></i> Biometric Credentials
+            </button>
+            <button onclick="showAdminTab('clients')" id="nav-clients" class="w-full py-2.5 px-4 rounded-xl text-left text-xs font-semibold flex items-center gap-3 transition text-slate-400 hover:text-white hover:bg-slate-900">
+                <i class="fa-solid fa-cubes w-4"></i> OAuth Applications
+            </button>
+            <button onclick="showAdminTab('audit')" id="nav-audit" class="w-full py-2.5 px-4 rounded-xl text-left text-xs font-semibold flex items-center gap-3 transition text-slate-400 hover:text-white hover:bg-slate-900">
+                <i class="fa-solid fa-shield-virus w-4"></i> Security Audit Trail
+            </button>
+            <button onclick="showAdminTab('sessions')" id="nav-sessions" class="w-full py-2.5 px-4 rounded-xl text-left text-xs font-semibold flex items-center gap-3 transition text-slate-400 hover:text-white hover:bg-slate-900">
+                <i class="fa-solid fa-laptop w-4"></i> Active Sessions
+            </button>
+            <button onclick="showAdminTab('settings')" id="nav-settings" class="w-full py-2.5 px-4 rounded-xl text-left text-xs font-semibold flex items-center gap-3 transition text-slate-400 hover:text-white hover:bg-slate-900">
+                <i class="fa-solid fa-sliders w-4"></i> System Settings
+            </button>
+        </div>
+
+        <!-- Tab Contents Area -->
+        <div class="flex-grow space-y-6">
+            
+            <!-- OVERVIEW TAB -->
+            <div id="tab-overview" class="admin-tab space-y-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="p-5 rounded-2xl bg-slate-900/80 border border-slate-800">
+                        <div class="text-[11px] font-mono text-slate-400 uppercase">Total Accounts</div>
+                        <div class="text-2xl font-bold text-white mt-1" id="stat-users">-</div>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-slate-900/80 border border-slate-800">
+                        <div class="text-[11px] font-mono text-slate-400 uppercase">Biometric Templates</div>
+                        <div class="text-2xl font-bold text-cyan-400 mt-1" id="stat-bios">-</div>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-slate-900/80 border border-slate-800">
+                        <div class="text-[11px] font-mono text-slate-400 uppercase">OAuth Apps</div>
+                        <div class="text-2xl font-bold text-indigo-400 mt-1" id="stat-clients">-</div>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-slate-900/80 border border-slate-800">
+                        <div class="text-[11px] font-mono text-slate-400 uppercase">24h Pass Rate</div>
+                        <div class="text-2xl font-bold text-emerald-400 mt-1" id="stat-pass-rate">-</div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="p-5 rounded-2xl bg-slate-900/80 border border-slate-800">
+                        <div class="text-[11px] font-mono text-slate-400 uppercase">24h Auth Attempts</div>
+                        <div class="text-xl font-bold text-white mt-1" id="stat-attempts">-</div>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-slate-900/80 border border-slate-800">
+                        <div class="text-[11px] font-mono text-slate-400 uppercase">24h Face Mismatches</div>
+                        <div class="text-xl font-bold text-rose-400 mt-1" id="stat-mismatches">-</div>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-slate-900/80 border border-slate-800">
+                        <div class="text-[11px] font-mono text-slate-400 uppercase">24h Liveness Rejections</div>
+                        <div class="text-xl font-bold text-amber-400 mt-1" id="stat-liveness-fails">-</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- USERS TAB -->
+            <div id="tab-users" class="admin-tab space-y-4 hidden">
+                <div class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800">
+                    <h3 class="text-base font-bold text-white mb-4">User Accounts</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs font-mono">
+                            <thead class="text-slate-500 border-b border-slate-800 pb-2">
+                                <tr>
+                                    <th class="py-2">ID</th>
+                                    <th>NAME</th>
+                                    <th>EMAIL</th>
+                                    <th>ROLE</th>
+                                    <th>BIOMETRIC</th>
+                                    <th>STATUS</th>
+                                    <th class="text-right">ACTIONS</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-tbody" class="divide-y divide-slate-800/60 text-slate-300"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BIOMETRICS TAB -->
+            <div id="tab-biometrics" class="admin-tab space-y-4 hidden">
+                <div class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800">
+                    <h3 class="text-base font-bold text-white mb-2">Biometric Credentials Store</h3>
+                    <p class="text-xs text-slate-400 mb-4">Cryptographic template registry. Raw vectors are never accessible through console.</p>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs font-mono">
+                            <thead class="text-slate-500 border-b border-slate-800 pb-2">
+                                <tr>
+                                    <th class="py-2">USER</th>
+                                    <th>MODEL</th>
+                                    <th>DIM</th>
+                                    <th>QUALITY</th>
+                                    <th>SAMPLES</th>
+                                    <th>ENROLLED</th>
+                                    <th>STATUS</th>
+                                </tr>
+                            </thead>
+                            <tbody id="biometrics-tbody" class="divide-y divide-slate-800/60 text-slate-300"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CLIENTS TAB -->
+            <div id="tab-clients" class="admin-tab space-y-4 hidden">
+                <div class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800">
+                    <h3 class="text-base font-bold text-white mb-4">Registered OAuth Applications</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs font-mono">
+                            <thead class="text-slate-500 border-b border-slate-800 pb-2">
+                                <tr>
+                                    <th class="py-2">APP NAME</th>
+                                    <th>CLIENT ID</th>
+                                    <th>OWNER</th>
+                                    <th>REDIRECT URIS</th>
+                                    <th>STATUS</th>
+                                    <th class="text-right">ACTIONS</th>
+                                </tr>
+                            </thead>
+                            <tbody id="clients-tbody" class="divide-y divide-slate-800/60 text-slate-300"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AUDIT TAB -->
+            <div id="tab-audit" class="admin-tab space-y-4 hidden">
+                <div class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800">
+                    <h3 class="text-base font-bold text-white mb-4">Security Audit Trail</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs font-mono">
+                            <thead class="text-slate-500 border-b border-slate-800 pb-2">
+                                <tr>
+                                    <th class="py-2">TIMESTAMP</th>
+                                    <th>EVENT</th>
+                                    <th>USER</th>
+                                    <th>IP</th>
+                                    <th>STATUS</th>
+                                </tr>
+                            </thead>
+                            <tbody id="audit-tbody" class="divide-y divide-slate-800/60 text-slate-300"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SESSIONS TAB -->
+            <div id="tab-sessions" class="admin-tab space-y-4 hidden">
+                <div class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800">
+                    <h3 class="text-base font-bold text-white mb-4">Active User Sessions</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs font-mono">
+                            <thead class="text-slate-500 border-b border-slate-800 pb-2">
+                                <tr>
+                                    <th class="py-2">USER</th>
+                                    <th>IP ADDRESS</th>
+                                    <th>CLIENT BROWSER</th>
+                                    <th>EXPIRES</th>
+                                    <th class="text-right">ACTIONS</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sessions-tbody" class="divide-y divide-slate-800/60 text-slate-300"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SETTINGS TAB -->
+            <div id="tab-settings" class="admin-tab space-y-4 hidden">
+                <div class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-6 max-w-xl">
+                    <h3 class="text-base font-bold text-white">Biometric System Parameters</h3>
+                    
+                    <div>
+                        <div class="flex justify-between text-xs font-mono mb-2">
+                            <span>Cosine Distance Threshold (SFace):</span>
+                            <span id="label-threshold" class="text-cyan-400 font-bold">0.363</span>
+                        </div>
+                        <input type="range" min="0.10" max="0.80" step="0.01" value="0.363" id="range-threshold" oninput="document.getElementById('label-threshold').innerText = this.value" class="w-full">
+                        <p class="text-[11px] text-slate-500 mt-1">Lower = stricter matching. Standard SFace default is 0.363.</p>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs font-mono mb-2">
+                            <span>Liveness Challenge Timeout (seconds):</span>
+                            <span id="label-timeout" class="text-cyan-400 font-bold">120</span>
+                        </div>
+                        <input type="range" min="30" max="300" step="10" value="120" id="range-timeout" oninput="document.getElementById('label-timeout').innerText = this.value" class="w-full">
+                    </div>
+
+                    <button onclick="saveAdminSettings()" class="px-5 py-2.5 rounded-xl bg-rose-500 text-white font-bold text-xs">
+                        Save System Settings
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+    function showAdminTab(name) {
+        document.querySelectorAll(".admin-tab").forEach(el => el.classList.add("hidden"));
+        document.getElementById(`tab-${name}`).classList.remove("hidden");
+        document.querySelectorAll("[id^='nav-']").forEach(b => {
+            b.classList.remove("bg-slate-800", "text-rose-400");
+            b.classList.add("text-slate-400");
+        });
+        const activeNav = document.getElementById(`nav-${name}`);
+        activeNav.classList.add("bg-slate-800", "text-rose-400");
+        activeNav.classList.remove("text-slate-400");
+
+        if (name === "overview") loadOverview();
+        if (name === "users") loadUsers();
+        if (name === "biometrics") loadBiometrics();
+        if (name === "clients") loadClients();
+        if (name === "audit") loadAudit();
+        if (name === "sessions") loadSessions();
+    }
+
+    async function loadOverview() {
+        try {
+            const res = await fetch("/api/admin/stats");
+            const data = await res.json();
+            document.getElementById("stat-users").innerText = data.total_users;
+            document.getElementById("stat-bios").innerText = data.total_biometrics;
+            document.getElementById("stat-clients").innerText = data.total_clients;
+            document.getElementById("stat-pass-rate").innerText = data.stats_24h.pass_rate_percentage + "%";
+            document.getElementById("stat-attempts").innerText = data.stats_24h.auth_attempts;
+            document.getElementById("stat-mismatches").innerText = data.stats_24h.face_mismatches;
+            document.getElementById("stat-liveness-fails").innerText = data.stats_24h.liveness_failures;
+        } catch (e) { console.error(e); }
+    }
+
+    async function loadUsers() {
+        const res = await fetch("/api/admin/users");
+        const data = await res.json();
+        document.getElementById("users-tbody").innerHTML = data.users.map(u => `
+            <tr class="hover:bg-slate-800/40">
+                <td class="py-2.5">${u.id}</td>
+                <td class="text-white">${u.full_name}</td>
+                <td>${u.email}</td>
+                <td><span class="px-2 py-0.5 rounded text-[10px] ${u.role === 'admin' ? 'bg-rose-500/20 text-rose-400' : 'bg-slate-800 text-slate-400'}">${u.role}</span></td>
+                <td>${u.has_biometric ? '<span class="text-emerald-400">✓ Enrolled</span>' : '<span class="text-slate-500">None</span>'}</td>
+                <td>${u.is_active ? '<span class="text-emerald-400">Active</span>' : '<span class="text-rose-400">Disabled</span>'}</td>
+                <td class="text-right">
+                    <button onclick="toggleUser(${u.id})" class="text-cyan-400 hover:underline mr-3">Toggle</button>
+                    <button onclick="deleteUser(${u.id})" class="text-rose-400 hover:underline">Delete</button>
+                </td>
+            </tr>
+        `).join("");
+    }
+
+    async function toggleUser(id) {
+        await fetch(`/api/admin/users/${id}/toggle-status`, { method: "POST" });
+        loadUsers();
+    }
+
+    async function deleteUser(id) {
+        if (!confirm("Permanently delete this user?")) return;
+        await fetch(`/api/admin/users/${id}`, { method: "DELETE" });
+        loadUsers();
+    }
+
+    async function loadBiometrics() {
+        const res = await fetch("/api/admin/biometrics");
+        const list = await res.json();
+        document.getElementById("biometrics-tbody").innerHTML = list.map(b => `
+            <tr class="hover:bg-slate-800/40">
+                <td class="py-2.5 text-white">${b.user_name} (${b.user_email})</td>
+                <td>${b.model_name}</td>
+                <td class="text-cyan-400">${b.embedding_dim}</td>
+                <td class="text-emerald-400">${(b.quality_score * 100).toFixed(1)}%</td>
+                <td>${b.sample_count}</td>
+                <td>${new Date(b.enrolled_at).toLocaleDateString()}</td>
+                <td><span class="text-emerald-400">Active</span></td>
+            </tr>
+        `).join("");
+    }
+
+    async function loadClients() {
+        const res = await fetch("/api/admin/clients");
+        const clients = await res.json();
+        document.getElementById("clients-tbody").innerHTML = clients.map(c => `
+            <tr class="hover:bg-slate-800/40">
+                <td class="py-2.5 text-white font-bold">${c.client_name}</td>
+                <td class="text-cyan-300">${c.client_id}</td>
+                <td>${c.owner_email}</td>
+                <td class="truncate max-w-xs">${c.redirect_uris}</td>
+                <td>${c.is_active ? '<span class="text-emerald-400">Active</span>' : '<span class="text-rose-400">Revoked</span>'}</td>
+                <td class="text-right">
+                    <button onclick="toggleClient('${c.client_id}')" class="text-cyan-400 hover:underline">Toggle</button>
+                </td>
+            </tr>
+        `).join("");
+    }
+
+    async function toggleClient(id) {
+        await fetch(`/api/admin/clients/${id}/toggle-status`, { method: "POST" });
+        loadClients();
+    }
+
+    async function loadAudit() {
+        const res = await fetch("/api/admin/audit-logs");
+        const logs = await res.json();
+        document.getElementById("audit-tbody").innerHTML = logs.map(l => `
+            <tr class="hover:bg-slate-800/40">
+                <td class="py-2 text-slate-500">${new Date(l.timestamp).toLocaleTimeString()}</td>
+                <td class="font-bold ${l.status === 'SUCCESS' ? 'text-emerald-400' : 'text-rose-400'}">${l.event_type}</td>
+                <td>${l.user_email || 'Anonymous'}</td>
+                <td class="text-slate-400">${l.ip_address}</td>
+                <td><span class="px-2 py-0.5 rounded text-[10px] ${l.status === 'SUCCESS' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-rose-500/10 text-rose-400'}">${l.status}</span></td>
+            </tr>
+        `).join("");
+    }
+
+    async function loadSessions() {
+        const res = await fetch("/api/admin/sessions");
+        const list = await res.json();
+        document.getElementById("sessions-tbody").innerHTML = list.map(s => `
+            <tr class="hover:bg-slate-800/40">
+                <td class="py-2.5 text-white">${s.user_email}</td>
+                <td>${s.ip_address}</td>
+                <td class="truncate max-w-xs">${s.user_agent}</td>
+                <td>${new Date(s.expires_at).toLocaleDateString()}</td>
+                <td class="text-right">
+                    <button onclick="terminateAdminSession(${s.id})" class="text-rose-400 hover:underline">Terminate</button>
+                </td>
+            </tr>
+        `).join("");
+    }
+
+    async function terminateAdminSession(id) {
+        await fetch(`/api/admin/sessions/${id}/terminate`, { method: "POST" });
+        loadSessions();
+    }
+
+    async function saveAdminSettings() {
+        const thresh = document.getElementById("range-threshold").value;
+        const tout = document.getElementById("range-timeout").value;
+        const res = await fetch("/api/admin/settings", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ similarity_threshold: thresh, liveness_timeout: tout })
+        });
+        if (res.ok) alert("Settings saved successfully.");
+    }
+
+    async function logoutAdmin() {
+        await fetch("/api/auth/logout", { method: "POST" });
+        window.location.href = "/";
+    }
+
+    document.addEventListener("DOMContentLoaded", loadOverview);
+    </script>
+</body>
+</html>

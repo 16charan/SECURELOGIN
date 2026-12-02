@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Developer Integration Documentation | SECURE-LOGIN{% endblock %}
+
+{% block content %}
+<div class="py-12 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+    
+    <div>
+        <h1 class="text-3xl font-black text-white">OAuth 2.0 Integration Guide</h1>
+        <p class="text-sm text-slate-400 mt-2">Connect any external application to Secure-Login in 5 simple steps.</p>
+    </div>
+
+    <!-- Step-by-Step Guide -->
+    <div class="space-y-8">
+        
+        <!-- Step 1 -->
+        <div class="p-8 rounded-3xl bg-slate-900/70 border border-slate-800 space-y-4">
+            <h3 class="text-base font-bold text-white flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-cyan-400 text-black text-xs font-bold flex items-center justify-center">1</span>
+                <span>Register Application in Developer Portal</span>
+            </h3>
+            <p class="text-xs text-slate-400 leading-relaxed">
+                Visit the <a href="/developer" class="text-cyan-400 hover:underline">Developer Portal</a> and register your application. You will receive a unique <code>client_id</code> (e.g. <code>sl_client_xxxxxxxx</code>) and a <code>client_secret</code> (e.g. <code>sl_secret_xxxxxxxx</code>). Configure your valid redirect URI (e.g. <code>http://localhost:5000/auth/callback</code>).
+            </p>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="p-8 rounded-3xl bg-slate-900/70 border border-slate-800 space-y-4">
+            <h3 class="text-base font-bold text-white flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-cyan-400 text-black text-xs font-bold flex items-center justify-center">2</span>
+                <span>Redirect Users to Authorization Endpoint</span>
+            </h3>
+            <p class="text-xs text-slate-400 leading-relaxed">
+                When the user clicks <strong>"Login with Secure-Login"</strong> in your application, redirect their browser to Secure-Login's authorization URL:
+            </p>
+            <div class="p-4 bg-slate-950 rounded-xl border border-slate-800 font-mono text-xs text-cyan-300 overflow-x-auto">
+GET http://localhost:8000/oauth/authorize?
+    client_id=YOUR_CLIENT_ID&
+    redirect_uri=http://localhost:5000/auth/callback&
+    response_type=code&
+    scope=openid+profile+email&
+    state=RANDOM_ANTI_CSRF_STRING
+            </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="p-8 rounded-3xl bg-slate-900/70 border border-slate-800 space-y-4">
+            <h3 class="text-base font-bold text-white flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-cyan-400 text-black text-xs font-bold flex items-center justify-center">3</span>
+                <span>Exchange Authorization Code for Tokens</span>
+            </h3>
+            <p class="text-xs text-slate-400 leading-relaxed">
+                In your backend callback route, receive the <code>code</code> query parameter and execute a <code>POST</code> request to <code>/oauth/token</code>:
+            </p>
+
+            <div class="space-y-2">
+                <div class="text-xs font-mono text-slate-400 font-semibold">Python (requests / FastAPI)</div>
+                <pre class="p-4 bg-slate-950 rounded-xl border border-slate-800 font-mono text-xs text-slate-300 overflow-x-auto">
+import requests
+
+token_res = requests.post("http://localhost:8000/oauth/token", data={
+    "grant_type": "authorization_code",
+    "code": code,
+    "client_id": CLIENT_ID,
+    "client_secret": CLIENT_SECRET,
+    "redirect_uri": "http://localhost:5000/auth/callback"
+})
+tokens = token_res.json()
+access_token = tokens["access_token"]
+</pre>
+            </div>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="p-8 rounded-3xl bg-slate-900/70 border border-slate-800 space-y-4">
+            <h3 class="text-base font-bold text-white flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-cyan-400 text-black text-xs font-bold flex items-center justify-center">4</span>
+                <span>Retrieve Identity from UserInfo Endpoint</span>
+            </h3>
+            <p class="text-xs text-slate-400 leading-relaxed">
+                Fetch user identity claims using the Bearer access token:
+            </p>
+            <pre class="p-4 bg-slate-950 rounded-xl border border-slate-800 font-mono text-xs text-slate-300 overflow-x-auto">
+user_res = requests.get(
+    "http://localhost:8000/oauth/userinfo",
+    headers={"Authorization": f"Bearer {access_token}"}
+)
+profile = user_res.json()
+# Returns: {"sub": "42", "name": "Alex Morgan", "email": "alex@example.com", "biometric_authenticated": true}
+</pre>
+        </div>
+
+        <!-- Step 5 -->
+        <div class="p-8 rounded-3xl bg-slate-900/70 border border-slate-800 space-y-4">
+            <h3 class="text-base font-bold text-white flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-cyan-400 text-black text-xs font-bold flex items-center justify-center">5</span>
+                <span>Establish Your Application Session</span>
+            </h3>
+            <p class="text-xs text-slate-400 leading-relaxed">
+                Save the user profile in your own application session cookie (or database). Secure-Login does NOT manage your session, permissions, or access control.
+            </p>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

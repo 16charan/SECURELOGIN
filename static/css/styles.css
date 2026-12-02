@@ -1,0 +1,130 @@
+:root {
+    --bg: #020817;
+    --bg-soft: #111827;
+    --surface: #0f172a;
+    --surface-alt: #111827;
+    --border: rgba(148, 163, 184, 0.22);
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --primary: #2563eb;
+    --primary-strong: #1d4ed8;
+    --success: #22c55e;
+    --shadow: rgba(15, 23, 42, 0.35);
+}
+
+html {
+    scroll-behavior: auto;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+p {
+    line-height: 1.7;
+}
+
+.site-shell {
+    background: linear-gradient(180deg, #020817 0%, #0f172a 100%);
+}
+
+.content-card,
+.info-panel,
+.step-card,
+.demo-card {
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid var(--border);
+    box-shadow: 0 10px 30px var(--shadow);
+}
+
+.btn-primary,
+.btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.75rem;
+    padding: 0.8rem 1.25rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    border: 1px solid transparent;
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: var(--primary-strong);
+}
+
+.btn-secondary {
+    background: transparent;
+    border-color: var(--border);
+    color: var(--text);
+}
+
+.btn-secondary:hover {
+    border-color: rgba(148, 163, 184, 0.45);
+    background: rgba(15, 23, 42, 0.8);
+}
+
+.section-label {
+    display: inline-block;
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #93c5fd;
+    font-weight: 700;
+    margin-bottom: 1rem;
+}
+
+.legal-page h1 {
+    font-size: clamp(2.25rem, 4vw, 3.5rem);
+    line-height: 1.1;
+    letter-spacing: -0.04em;
+    margin-bottom: 1rem;
+}
+
+.legal-page p,
+.legal-page li {
+    color: #cbd5e1;
+}
+
+.legal-page ul,
+.legal-page ol {
+    margin-left: 1.25rem;
+    margin-top: 0.8rem;
+}
+
+@media (max-width: 640px) {
+    .btn-primary,
+    .btn-secondary {
+        width: 100%;
+    }
+}
+
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: #020817;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #1e293b;
+    border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #334155;
+}

@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Sign In | SECURE-LOGIN{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-xl px-4 py-12 sm:px-6 lg:px-8">
+    <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-8 shadow-xl">
+        <div class="mb-8 text-center">
+            <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl border border-slate-700 bg-slate-950 text-lg font-semibold text-blue-400">SL</div>
+            <h1 class="text-2xl font-semibold text-white">Sign in</h1>
+            <p class="mt-2 text-sm text-slate-400">Use face verification or sign in with your password.</p>
+        </div>
+
+        <div class="mb-8 flex items-center rounded-xl border border-slate-800 bg-slate-950 p-1">
+            <button id="tab-bio" onclick="switchTab('bio')" class="flex-1 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white">Face recognition</button>
+            <button id="tab-pwd" onclick="switchTab('pwd')" class="flex-1 rounded-lg px-4 py-2.5 text-sm font-medium text-slate-300">Password</button>
+        </div>
+
+        <div id="section-bio" class="space-y-6">
+            <div>
+                <label class="mb-2 block text-sm font-medium text-slate-300">Registered email address</label>
+                <input type="email" id="bio-email" placeholder="name@example.com" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-sm text-white outline-none transition focus:border-blue-500" required>
+            </div>
+
+            <div id="scanner-wrapper" class="relative aspect-[4/3] overflow-hidden rounded-xl border border-slate-700 bg-slate-950">
+                <video id="webcam" autoplay playsinline muted class="hidden h-full w-full object-cover -scale-x-100"></video>
+                <canvas id="hud-canvas" class="absolute inset-0 h-full w-full -scale-x-100 pointer-events-none"></canvas>
+                <div id="camera-placeholder" class="flex h-full flex-col items-center justify-center p-6 text-center text-slate-400">
+                    <div class="mb-3 text-2xl font-semibold text-slate-500">Camera</div>
+                    <p class="text-sm">Enter your email and start the scanner to continue.</p>
+                </div>
+                <div id="scan-line" class="pointer-events-none absolute left-0 right-0 hidden h-0.5 bg-blue-400"></div>
+                <div id="scanner-corners" class="pointer-events-none absolute inset-8 hidden">
+                    <div class="absolute left-0 top-0 h-8 w-8 border-l-2 border-t-2 border-blue-400"></div>
+                    <div class="absolute right-0 top-0 h-8 w-8 border-r-2 border-t-2 border-blue-400"></div>
+                    <div class="absolute bottom-0 left-0 h-8 w-8 border-b-2 border-l-2 border-blue-400"></div>
+                    <div class="absolute bottom-0 right-0 h-8 w-8 border-b-2 border-r-2 border-blue-400"></div>
+                </div>
+                <div id="challenge-prompt" class="absolute inset-x-4 top-4 hidden rounded-lg border border-slate-700 bg-slate-900/90 px-3 py-2 text-center text-xs font-medium uppercase tracking-[0.15em] text-blue-300">
+                    <span id="challenge-text">Look straight ahead</span>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-950 px-4 py-3">
+                <div class="flex items-center gap-3">
+                    <div id="status-dot" class="h-2.5 w-2.5 rounded-full bg-slate-500"></div>
+                    <div>
+                        <div id="status-label" class="text-xs font-medium uppercase tracking-[0.2em] text-slate-300">Standby</div>
+                        <div id="status-sub" class="text-[11px] text-slate-500">Ready to begin</div>
+                    </div>
+                </div>
+                <div id="liveness-progress" class="hidden text-xs font-medium text-blue-300">Step <span id="current-step-num">1</span>/<span id="total-step-num">2</span></div>
+            </div>
+
+            <button id="btn-start-scanner" onclick="startBiometricLogin()" class="w-full rounded-lg bg-blue-600 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-500">Start scanner</button>
+        </div>
+
+        <div id="section-pwd" class="hidden space-y-5">
+            <form onsubmit="handlePasswordLogin(event)" class="space-y-4">
+                <div>
+                    <label class="mb-2 block text-sm font-medium text-slate-300">Email address</label>
+                    <input type="email" id="pwd-email" placeholder="name@example.com" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-sm text-white outline-none transition focus:border-blue-500" required>
+                </div>
+                <div>
+                    <label class="mb-2 block text-sm font-medium text-slate-300">Password</label>
+                    <input type="password" id="pwd-password" placeholder="Enter your password" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-sm text-white outline-none transition focus:border-blue-500" required>
+                </div>
+                <button type="submit" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-sm font-semibold text-white hover:border-slate-500">Sign in with password</button>
+            </form>
+        </div>
+
+        <input type="hidden" id="oauth-return-to" value="{{ return_to }}">
+        <input type="hidden" id="oauth-client-id" value="{{ client_id }}">
+        <input type="hidden" id="oauth-redirect-uri" value="{{ redirect_uri }}">
+        <input type="hidden" id="oauth-response-type" value="{{ response_type }}">
+        <input type="hidden" id="oauth-scope" value="{{ scope }}">
+        <input type="hidden" id="oauth-state" value="{{ state }}">
+        <input type="hidden" id="oauth-nonce" value="{{ nonce }}">
+        <input type="hidden" id="oauth-code-challenge" value="{{ code_challenge }}">
+        <input type="hidden" id="oauth-code-challenge-method" value="{{ code_challenge_method }}">
+
+        <div class="mt-8 border-t border-slate-800 pt-6 text-center text-sm text-slate-400">
+            Need an account?
+            <a href="/register" class="ml-1 font-medium text-blue-400 hover:text-blue-300">Create one</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/static/js/scanner.js"></script>
+{% endblock %}

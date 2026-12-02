@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Authorize {{ client.client_name }} | SECURE-LOGIN{% endblock %}
+
+{% block content %}
+<div class="py-12 max-w-lg mx-auto px-4">
+    
+    <div class="rounded-3xl bg-slate-900/80 border border-slate-800 p-8 shadow-2xl backdrop-blur-xl">
+        
+        <!-- App Identity Header -->
+        <div class="text-center mb-8">
+            <div class="w-16 h-16 rounded-2xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center text-3xl mx-auto mb-4 border border-indigo-500/20 shadow-xl shadow-indigo-500/15">
+                <i class="fa-solid fa-cubes"></i>
+            </div>
+            <h1 class="text-2xl font-black text-white">Authorize {{ client.client_name }}</h1>
+            <p class="text-xs text-slate-400 mt-1 max-w-xs mx-auto">{{ client.description or "External application requesting identity verification" }}</p>
+        </div>
+
+        <!-- User Identity Badge -->
+        <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-between mb-6">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-cyan-500/10 text-cyan-400 flex items-center justify-center text-sm font-bold border border-cyan-500/20">
+                    <i class="fa-solid fa-user"></i>
+                </div>
+                <div>
+                    <div class="text-xs font-bold text-white">{{ user.full_name }}</div>
+                    <div class="text-[11px] text-slate-400 font-mono">{{ user.email }}</div>
+                </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                Identity Verified
+            </span>
+        </div>
+
+        <!-- Scopes / Permissions Requested -->
+        <div class="space-y-3 mb-8">
+            <h3 class="text-xs font-mono font-semibold uppercase text-slate-400 tracking-wider">Requested Permissions</h3>
+            
+            <div class="space-y-2 text-xs">
+                {% for sc in scopes_list %}
+                    <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80 flex items-center gap-3 text-slate-300">
+                        <i class="fa-solid fa-check text-cyan-400 text-xs"></i>
+                        <div>
+                            {% if sc == "openid" %}
+                                <strong class="text-white">Unique Identity Subject (sub)</strong>
+                                <p class="text-[10px] text-slate-500">Allow this app to recognize your user ID</p>
+                            {% elif sc == "profile" %}
+                                <strong class="text-white">Profile Name</strong>
+                                <p class="text-[10px] text-slate-500">Share your full name with the application</p>
+                            {% elif sc == "email" %}
+                                <strong class="text-white">Email Address</strong>
+                                <p class="text-[10px] text-slate-500">Share your verified email address</p>
+                            {% elif sc == "biometric" %}
+                                <strong class="text-white">Biometric Verification Proof</strong>
+                                <p class="text-[10px] text-slate-500">Confirm biometric face authentication succeeded (no raw templates shared)</p>
+                            {% else %}
+                                <strong class="text-white">{{ sc }}</strong>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Biometric Privacy Guarantee Notice -->
+        <div class="p-4 rounded-xl bg-cyan-950/20 border border-cyan-500/20 text-xs text-cyan-300 mb-8 flex items-start gap-3">
+            <i class="fa-solid fa-shield-halved text-base text-cyan-400 shrink-0 mt-0.5"></i>
+            <div class="text-[11px] leading-relaxed">
+                <strong>Privacy Guaranteed:</strong> Secure-Login will NEVER expose your biometric face template or camera feed to {{ client.client_name }}. The external app only receives an identity token and manages its own independent session.
+            </div>
+        </div>
+
+        <!-- Consent Actions Form -->
+        <form method="POST" action="/oauth/consent" class="space-y-3">
+            <input type="hidden" name="client_id" value="{{ client.client_id }}">
+            <input type="hidden" name="redirect_uri" value="{{ redirect_uri }}">
+            <input type="hidden" name="scope" value="{{ scope }}">
+            <input type="hidden" name="state" value="{{ state }}">
+            <input type="hidden" name="nonce" value="{{ nonce }}">
+            <input type="hidden" name="code_challenge" value="{{ code_challenge }}">
+            <input type="hidden" name="code_challenge_method" value="{{ code_challenge_method }}">
+
+            <button type="submit" name="action" value="authorize" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 text-black font-bold text-sm shadow-xl shadow-cyan-500/20 hover:shadow-cyan-500/40 hover:scale-[1.01] transition duration-200 flex items-center justify-center gap-2">
+                <i class="fa-solid fa-circle-check"></i>
+                <span>Authorize and Continue</span>
+            </button>
+
+            <button type="submit" name="action" value="deny" class="w-full py-3 px-4 rounded-xl bg-slate-950 hover:bg-slate-800 text-slate-400 hover:text-white text-xs font-semibold border border-slate-800 transition">
+                Deny and Cancel
+            </button>
+        </form>
+
+        <div class="text-center text-[10px] text-slate-500 font-mono mt-6">
+            Redirecting to: {{ redirect_uri }}
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

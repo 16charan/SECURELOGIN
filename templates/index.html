@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block title %}SECURE-LOGIN | Identity verification for applications{% endblock %}
+
+{% block content %}
+<section class="py-20 sm:py-24">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]">
+            <div>
+                <p class="section-label">Identity verification</p>
+                <h1 class="max-w-xl text-4xl font-semibold tracking-tight text-white sm:text-5xl lg:text-6xl">
+                    Secure access for applications that need to be trusted.
+                </h1>
+                <p class="mt-6 max-w-lg text-lg text-slate-300">
+                    SECURE-LOGIN helps teams add face matching, liveness checks, and OAuth-based sign-in without building a new biometric system from scratch.
+                </p>
+                <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+                    <a href="/register" class="btn-primary">Get started</a>
+                    <a href="/developer" class="btn-secondary">Developer portal</a>
+                    <a href="/secure-admin-panel" class="btn-secondary">Admin Console</a>
+                </div>
+            </div>
+
+            <div class="content-card rounded-2xl p-6 sm:p-8">
+                <div class="rounded-xl border border-slate-700 bg-slate-900 p-5">
+                    <div class="text-xs uppercase tracking-[0.22em] text-slate-400">System overview</div>
+                    <div class="mt-6 space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                            <span class="text-slate-300">Face detection</span>
+                            <span class="text-sm font-medium text-blue-400">Verified</span>
+                        </div>
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                            <span class="text-slate-300">Liveness check</span>
+                            <span class="text-sm font-medium text-blue-400">Enabled</span>
+                        </div>
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                            <span class="text-slate-300">OAuth access</span>
+                            <span class="text-sm font-medium text-blue-400">Connected</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-slate-300">Session isolation</span>
+                            <span class="text-sm font-medium text-blue-400">Ready</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="border-t border-slate-800 bg-slate-900/40 py-20">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl">
+            <p class="section-label">How it works</p>
+            <h2 class="text-3xl font-semibold tracking-tight text-white sm:text-4xl">A straightforward approach to secure sign-in.</h2>
+        </div>
+
+        <div class="mt-10 grid gap-6 md:grid-cols-3">
+            <div class="step-card rounded-2xl p-6">
+                <div class="mb-4 flex h-10 w-10 items-center justify-center rounded-lg border border-slate-700 bg-slate-950 text-sm font-semibold text-blue-400">01</div>
+                <h3 class="text-xl font-semibold text-white">Enrollment</h3>
+                <p class="mt-3 text-slate-300">Users register with a verified identity and a face template that is kept separate from application data.</p>
+            </div>
+
+            <div class="step-card rounded-2xl p-6">
+                <div class="mb-4 flex h-10 w-10 items-center justify-center rounded-lg border border-slate-700 bg-slate-950 text-sm font-semibold text-blue-400">02</div>
+                <h3 class="text-xl font-semibold text-white">Verification</h3>
+                <p class="mt-3 text-slate-300">A live check compares the current face and confirms the person is present before access is granted.</p>
+            </div>
+
+            <div class="step-card rounded-2xl p-6">
+                <div class="mb-4 flex h-10 w-10 items-center justify-center rounded-lg border border-slate-700 bg-slate-950 text-sm font-semibold text-blue-400">03</div>
+                <h3 class="text-xl font-semibold text-white">Access control</h3>
+                <p class="mt-3 text-slate-300">Applications receive an authenticated identity and decide their own access rules within their own session.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="demos" class="py-20">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl">
+            <p class="section-label">Demo applications</p>
+            <h2 class="text-3xl font-semibold tracking-tight text-white sm:text-4xl">Independent applications, one identity provider.</h2>
+        </div>
+
+        <div class="mt-10 grid gap-6 md:grid-cols-3">
+            <div class="demo-card rounded-2xl p-6">
+                <div class="mb-4 text-sm font-medium uppercase tracking-[0.18em] text-blue-400">Student portal</div>
+                <h3 class="text-2xl font-semibold text-white">Student access</h3>
+                <p class="mt-3 text-slate-300">Academic tools and portal access with identity verification handled by SECURE-LOGIN.</p>
+                <a href="/demo/student" class="mt-6 inline-flex items-center rounded-lg border border-slate-700 bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:border-slate-500">Open demo</a>
+            </div>
+
+            <div class="demo-card rounded-2xl p-6">
+                <div class="mb-4 text-sm font-medium uppercase tracking-[0.18em] text-blue-400">Employee portal</div>
+                <h3 class="text-2xl font-semibold text-white">Work access</h3>
+                <p class="mt-3 text-slate-300">Team systems with role-based access and separate authentication sessions for each employee.</p>
+                <a href="/demo/employee" class="mt-6 inline-flex items-center rounded-lg border border-slate-700 bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:border-slate-500">Open demo</a>
+            </div>
+
+            <div class="demo-card rounded-2xl p-6">
+                <div class="mb-4 text-sm font-medium uppercase tracking-[0.18em] text-blue-400">Secure vault</div>
+                <h3 class="text-2xl font-semibold text-white">Protected operations</h3>
+                <p class="mt-3 text-slate-300">High-risk workflows that require an identity check before sensitive actions are allowed.</p>
+                <a href="/demo/vault" class="mt-6 inline-flex items-center rounded-lg border border-slate-700 bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:border-slate-500">Open demo</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="border-t border-slate-800 bg-slate-900/40 py-20">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl">
+            <p class="section-label">Built for control</p>
+            <h2 class="text-3xl font-semibold tracking-tight text-white sm:text-4xl">Clear requirements and predictable integration.</h2>
+        </div>
+
+        <div class="mt-10 grid gap-6 md:grid-cols-2">
+            <div class="info-panel rounded-2xl p-6">
+                <h3 class="text-xl font-semibold text-white">Standards-based authentication</h3>
+                <p class="mt-3 text-slate-300">Supports OAuth 2.0 and OpenID Connect patterns for web applications and service integrations.</p>
+            </div>
+            <div class="info-panel rounded-2xl p-6">
+                <h3 class="text-xl font-semibold text-white">Separate identity and application logic</h3>
+                <p class="mt-3 text-slate-300">Applications keep their own user sessions and permissions while receiving verified identity claims.</p>
+            </div>
+            <div class="info-panel rounded-2xl p-6">
+                <h3 class="text-xl font-semibold text-white">Operational clarity</h3>
+                <p class="mt-3 text-slate-300">No fake growth numbers, no vague claims, and no shortcuts in the user experience or the data handling model.</p>
+            </div>
+            <div class="info-panel rounded-2xl p-6">
+                <h3 class="text-xl font-semibold text-white">Launch requirements</h3>
+                <p class="mt-3 text-slate-300">Custom domain, favicon, privacy policy, and terms are part of the production readiness checklist before launch.</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

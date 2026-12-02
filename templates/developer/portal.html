@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+
+{% block title %}Developer Portal | SECURE-LOGIN{% endblock %}
+
+{% block content %}
+<div class="py-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+    
+    <!-- Developer Header -->
+    <div class="rounded-3xl bg-slate-900/80 border border-slate-800 p-8 shadow-2xl backdrop-blur-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 text-cyan-400 text-xs font-mono mb-2">
+                <i class="fa-solid fa-code"></i>
+                <span>Developer Console</span>
+            </div>
+            <h1 class="text-2xl font-black text-white">Application Management</h1>
+            <p class="text-xs text-slate-400 mt-1">Register and configure client applications to use Secure-Login OAuth 2.0</p>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <a href="/developer/docs" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-700 transition">
+                <i class="fa-solid fa-book mr-1.5"></i> Integration Docs
+            </a>
+            <button onclick="openCreateModal()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 text-black font-bold text-xs shadow-lg shadow-cyan-500/20 hover:scale-105 transition">
+                <i class="fa-solid fa-plus mr-1.5"></i> Register New Application
+            </button>
+        </div>
+    </div>
+
+    <!-- Applications List -->
+    <div class="rounded-3xl bg-slate-900/70 border border-slate-800 p-8 backdrop-blur-xl shadow-xl">
+        <h2 class="text-lg font-bold text-white mb-6">Your Registered Applications</h2>
+
+        <div id="apps-container" class="space-y-4">
+            {% if apps %}
+                {% for app in apps %}
+                    <div class="p-6 rounded-2xl bg-slate-950/70 border border-slate-800 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 hover:border-slate-700 transition">
+                        <div class="space-y-2">
+                            <div class="flex items-center gap-3">
+                                <h3 class="text-base font-bold text-white">{{ app.client_name }}</h3>
+                                <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+                                    {{ app.app_type | upper }}
+                                </span>
+                                {% if app.is_active %}
+                                    <span class="text-[10px] text-emerald-400 font-mono">● Active</span>
+                                {% else %}
+                                    <span class="text-[10px] text-rose-400 font-mono">● Inactive</span>
+                                {% endif %}
+                            </div>
+                            <p class="text-xs text-slate-400 max-w-xl">{{ app.description or "No description provided." }}</p>
+                            <div class="flex flex-wrap items-center gap-4 text-xs font-mono text-slate-400 pt-1">
+                                <div>Client ID: <span class="text-cyan-300">{{ app.client_id }}</span></div>
+                                <div>Redirects: <span class="text-slate-300">{{ app.redirect_uris }}</span></div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <button onclick="regenerateSecret({{ app.id }})" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium border border-slate-700 transition">
+                                Regenerate Secret
+                            </button>
+                            <button onclick="deleteApp({{ app.id }})" class="px-3.5 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-medium border border-rose-500/30 transition">
+                                Revoke
+                            </button>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="text-center py-12 text-slate-500 text-xs space-y-4">
+                    <i class="fa-solid fa-laptop-code text-3xl text-slate-600"></i>
+                    <p>You have not registered any applications yet.</p>
+                    <button onclick="openCreateModal()" class="px-4 py-2 rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 text-xs font-semibold hover:bg-cyan-500/20 transition">
+                        Register your first app
+                    </button>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+<!-- Create App Modal -->
+<div id="create-modal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="max-w-lg w-full rounded-3xl bg-slate-900 border border-slate-800 p-8 shadow-2xl space-y-6">
+        <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold text-white">Register New Application</h3>
+            <button onclick="closeCreateModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+        </div>
+
+        <form onsubmit="handleCreateApp(event)" class="space-y-4">
+            <div>
+                <label class="block text-xs font-medium text-slate-300 mb-2">Application Name</label>
+                <input type="text" id="modal-app-name" placeholder="e.g. Auction Table, Campus Store" class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-cyan-400 transition" required>
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-slate-300 mb-2">Description</label>
+                <input type="text" id="modal-app-desc" placeholder="Brief summary of what this application does" class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-cyan-400 transition">
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-slate-300 mb-2">Valid Redirect URIs (comma-separated)</label>
+                <input type="text" id="modal-app-uris" placeholder="e.g. http://localhost:5000/auth/callback" class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white font-mono focus:outline-none focus:border-cyan-400 transition" required>
+                <p class="text-[10px] text-slate-500 mt-1">Exact match required during OAuth 2.0 authorization code exchange.</p>
+            </div>
+            <div class="pt-2 flex justify-end gap-3">
+                <button type="button" onclick="closeCreateModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">Cancel</button>
+                <button type="submit" class="px-5 py-2 rounded-xl bg-cyan-400 text-black font-bold text-xs">Create Application</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Secret Revealed Modal -->
+<div id="secret-modal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden flex items-center justify-center p-4">
+    <div class="max-w-lg w-full rounded-3xl bg-slate-900 border border-slate-800 p-8 shadow-2xl space-y-6">
+        <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-xl border border-emerald-500/20">
+            <i class="fa-solid fa-key"></i>
+        </div>
+        <div>
+            <h3 class="text-lg font-bold text-white">Save Your Client Credentials</h3>
+            <p class="text-xs text-amber-400 mt-1">Store your Client Secret securely. It will NEVER be displayed again.</p>
+        </div>
+
+        <div class="space-y-3 font-mono text-xs">
+            <div class="p-3 bg-slate-950 rounded-xl border border-slate-800">
+                <div class="text-slate-500 text-[10px]">CLIENT ID</div>
+                <div id="revealed-client-id" class="text-cyan-300 select-all"></div>
+            </div>
+            <div class="p-3 bg-slate-950 rounded-xl border border-slate-800">
+                <div class="text-slate-500 text-[10px]">CLIENT SECRET</div>
+                <div id="revealed-client-secret" class="text-emerald-400 select-all font-bold"></div>
+            </div>
+        </div>
+
+        <button onclick="closeSecretModal()" class="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 text-black font-bold text-xs">
+            I Have Stored My Secret Securely
+        </button>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function openCreateModal() { document.getElementById("create-modal").classList.remove("hidden"); }
+function closeCreateModal() { document.getElementById("create-modal").classList.add("hidden"); }
+function closeSecretModal() { document.getElementById("secret-modal").classList.add("hidden"); window.location.reload(); }
+
+async function handleCreateApp(e) {
+    e.preventDefault();
+    const name = document.getElementById("modal-app-name").value;
+    const desc = document.getElementById("modal-app-desc").value;
+    const uris = document.getElementById("modal-app-uris").value;
+
+    try {
+        const res = await fetch("/api/developer/apps", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ client_name: name, description: desc, redirect_uris: uris, app_type: "web" })
+        });
+        const data = await res.json();
+        if (res.ok) {
+            closeCreateModal();
+            document.getElementById("revealed-client-id").innerText = data.client_id;
+            document.getElementById("revealed-client-secret").innerText = data.client_secret;
+            document.getElementById("secret-modal").classList.remove("hidden");
+        } else {
+            showToast(data.detail || "Failed to create application", "error");
+        }
+    } catch (err) {
+        showToast("Network error creating app", "error");
+    }
+}
+
+async function regenerateSecret(appId) {
+    if (!confirm("Regenerating the secret immediately invalidates the old one. Continue?")) return;
+    try {
+        const res = await fetch(`/api/developer/apps/${appId}/regenerate-secret`, { method: "POST" });
+        const data = await res.json();
+        if (res.ok) {
+            document.getElementById("revealed-client-id").innerText = data.client_id;
+            document.getElementById("revealed-client-secret").innerText = data.new_client_secret;
+            document.getElementById("secret-modal").classList.remove("hidden");
+        }
+    } catch (err) {
+        showToast("Failed to regenerate secret", "error");
+    }
+}
+
+async function deleteApp(appId) {
+    if (!confirm("Are you sure you want to delete and revoke this application?")) return;
+    try {
+        const res = await fetch(`/api/developer/apps/${appId}`, { method: "DELETE" });
+        if (res.ok) {
+            showToast("Application deleted", "success");
+            window.location.reload();
+        }
+    } catch (err) {
+        showToast("Failed to delete app", "error");
+    }
+}
+</script>
+{% endblock %}

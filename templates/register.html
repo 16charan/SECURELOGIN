@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}Create account | SECURE-LOGIN{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-2xl px-4 py-12 sm:px-6 lg:px-8">
+    <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-8 shadow-xl sm:p-10">
+        <div class="mb-8 text-center">
+            <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl border border-slate-700 bg-slate-950 text-lg font-semibold text-blue-400">SL</div>
+            <h1 class="text-2xl font-semibold text-white sm:text-3xl">Create account</h1>
+            <p class="mt-2 text-sm text-slate-400">Set up your account and complete the face enrollment process.</p>
+        </div>
+
+        <div class="mb-10">
+            <div class="relative flex items-center justify-between">
+                <div class="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 bg-slate-800"></div>
+                <div id="stepper-progress" class="absolute left-0 top-1/2 h-0.5 -translate-y-1/2 bg-blue-500 transition-all duration-300" style="width: 14%;"></div>
+
+                <div class="relative z-10 flex flex-col items-center step-node active" data-step="1">
+                    <div class="flex h-8 w-8 items-center justify-center rounded-full bg-blue-600 text-xs font-semibold text-white">1</div>
+                    <span class="mt-1 hidden text-[10px] uppercase tracking-[0.2em] text-slate-400 sm:block">Account</span>
+                </div>
+                <div class="relative z-10 flex flex-col items-center step-node" data-step="2">
+                    <div class="flex h-8 w-8 items-center justify-center rounded-full border border-slate-700 bg-slate-950 text-xs font-semibold text-slate-400">2</div>
+                    <span class="mt-1 hidden text-[10px] uppercase tracking-[0.2em] text-slate-500 sm:block">Camera</span>
+                </div>
+                <div class="relative z-10 flex flex-col items-center step-node" data-step="3">
+                    <div class="flex h-8 w-8 items-center justify-center rounded-full border border-slate-700 bg-slate-950 text-xs font-semibold text-slate-400">3</div>
+                    <span class="mt-1 hidden text-[10px] uppercase tracking-[0.2em] text-slate-500 sm:block">Detect</span>
+                </div>
+                <div class="relative z-10 flex flex-col items-center step-node" data-step="4">
+                    <div class="flex h-8 w-8 items-center justify-center rounded-full border border-slate-700 bg-slate-950 text-xs font-semibold text-slate-400">4</div>
+                    <span class="mt-1 hidden text-[10px] uppercase tracking-[0.2em] text-slate-500 sm:block">Liveness</span>
+                </div>
+                <div class="relative z-10 flex flex-col items-center step-node" data-step="5">
+                    <div class="flex h-8 w-8 items-center justify-center rounded-full border border-slate-700 bg-slate-950 text-xs font-semibold text-slate-400">5</div>
+                    <span class="mt-1 hidden text-[10px] uppercase tracking-[0.2em] text-slate-500 sm:block">Samples</span>
+                </div>
+                <div class="relative z-10 flex flex-col items-center step-node" data-step="6">
+                    <div class="flex h-8 w-8 items-center justify-center rounded-full border border-slate-700 bg-slate-950 text-xs font-semibold text-slate-400">6</div>
+                    <span class="mt-1 hidden text-[10px] uppercase tracking-[0.2em] text-slate-500 sm:block">Template</span>
+                </div>
+                <div class="relative z-10 flex flex-col items-center step-node" data-step="7">
+                    <div class="flex h-8 w-8 items-center justify-center rounded-full border border-slate-700 bg-slate-950 text-xs font-semibold text-slate-400">7</div>
+                    <span class="mt-1 hidden text-[10px] uppercase tracking-[0.2em] text-slate-500 sm:block">Ready</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="wizard-step-1" class="wizard-pane space-y-5">
+            <h3 class="mb-2 text-lg font-semibold text-white">Step 1: Create account</h3>
+            <p class="mb-4 text-sm text-slate-400">Use a separate password as a fallback for administrative access.</p>
+            <div>
+                <label for="selected-demo" class="mb-2 block text-sm font-medium text-slate-300">Choose application</label>
+                <select id="selected-demo" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-sm text-white outline-none transition focus:border-blue-500" required>
+                    <option value="">Select an application</option>
+                    <option value="student">Student Portal</option>
+                    <option value="employee">Employee Portal</option>
+                    <option value="vault">Digital Vault</option>
+                </select>
+            </div>
+            <div>
+                <label class="mb-2 block text-sm font-medium text-slate-300">Full name</label>
+                <input type="text" id="reg-name" placeholder="Alex Morgan" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-sm text-white outline-none transition focus:border-blue-500" required>
+            </div>
+            <div>
+                <label class="mb-2 block text-sm font-medium text-slate-300">Email address</label>
+                <input type="email" id="reg-email" placeholder="alex@example.com" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-sm text-white outline-none transition focus:border-blue-500" required>
+            </div>
+            <div>
+                <label class="mb-2 block text-sm font-medium text-slate-300">Password</label>
+                <input type="password" id="reg-password" placeholder="At least 8 characters" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-sm text-white outline-none transition focus:border-blue-500" required>
+            </div>
+            <button onclick="goToStep2()" class="w-full rounded-lg bg-blue-600 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-500">Continue to camera setup</button>
+        </div>
+
+        <div id="camera-section" class="hidden space-y-6">
+            <div id="reg-scanner-wrapper" class="relative aspect-[4/3] overflow-hidden rounded-xl border border-slate-700 bg-slate-950">
+                <video id="reg-webcam" autoplay playsinline muted class="hidden h-full w-full object-cover -scale-x-100"></video>
+                <canvas id="reg-canvas" class="absolute inset-0 h-full w-full -scale-x-100 pointer-events-none"></canvas>
+                <div id="reg-scan-line" class="pointer-events-none absolute left-0 right-0 hidden h-0.5 bg-blue-400"></div>
+                <div id="reg-scanner-corners" class="pointer-events-none absolute inset-8 hidden">
+                    <div class="absolute left-0 top-0 h-8 w-8 border-l-2 border-t-2 border-blue-400"></div>
+                    <div class="absolute right-0 top-0 h-8 w-8 border-r-2 border-t-2 border-blue-400"></div>
+                    <div class="absolute bottom-0 left-0 h-8 w-8 border-b-2 border-l-2 border-blue-400"></div>
+                    <div class="absolute bottom-0 right-0 h-8 w-8 border-b-2 border-r-2 border-blue-400"></div>
+                </div>
+                <div id="reg-challenge-prompt" class="absolute inset-x-4 top-4 hidden rounded-lg border border-slate-700 bg-slate-900/90 px-3 py-2 text-center text-xs font-medium uppercase tracking-[0.15em] text-blue-300">
+                    <span id="reg-challenge-text">Look directly at the camera</span>
+                </div>
+                <div id="reg-placeholder" class="flex h-full flex-col items-center justify-center p-6 text-center text-slate-400">
+                    <div class="mb-2 text-2xl font-semibold text-slate-500">Camera</div>
+                    <p class="text-sm">Requesting access to the camera...</p>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-950 px-4 py-3">
+                <div class="flex items-center gap-3">
+                    <div id="reg-status-dot" class="h-2.5 w-2.5 rounded-full bg-blue-500"></div>
+                    <div>
+                        <div id="reg-status-label" class="text-xs font-medium uppercase tracking-[0.2em] text-slate-300">Initializing camera</div>
+                        <div id="reg-status-sub" class="text-[11px] text-slate-500">Align your face within the frame</div>
+                    </div>
+                </div>
+                <div id="sample-count-badge" class="hidden rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs font-medium text-slate-300">Samples <span id="reg-samples-captured">0</span>/3</div>
+            </div>
+            <button id="reg-retry-button" type="button" onclick="retryEnrollment()" class="hidden w-full rounded-lg border border-blue-500/50 bg-slate-900 px-4 py-3 text-sm font-semibold text-blue-300 hover:bg-slate-800">
+                Retry face registration
+            </button>
+        </div>
+
+        <div id="wizard-step-7" class="wizard-pane hidden space-y-6 py-8 text-center">
+            <div class="mx-auto flex h-20 w-20 items-center justify-center rounded-full border border-slate-700 bg-slate-950 text-3xl font-semibold text-green-400">✓</div>
+            <div>
+                <h3 class="text-2xl font-semibold text-white">Enrollment complete</h3>
+                <p class="mx-auto mt-2 max-w-md text-sm text-slate-400">Your biometric template is registered and ready for secure sign-in.</p>
+            </div>
+            <div class="mx-auto max-w-sm rounded-xl border border-slate-800 bg-slate-950 p-4 text-left text-xs text-slate-300">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-2"><span>Model</span><span class="text-blue-300">YuNet + SFace</span></div>
+                <div class="mt-2 flex items-center justify-between border-b border-slate-800 pb-2"><span>Embedding</span><span class="text-blue-300">128 dimensions</span></div>
+                <div class="mt-2 flex items-center justify-between"><span>Status</span><span class="text-green-400">Ready</span></div>
+            </div>
+            <a href="/dashboard" class="inline-flex items-center justify-center rounded-lg bg-blue-600 px-8 py-3 text-sm font-semibold text-white hover:bg-blue-500">Go to dashboard</a>
+        </div>
+
+        <div class="mt-8 border-t border-slate-800 pt-6 text-center text-sm text-slate-400">
+            Already registered?
+            <a href="/login" class="ml-1 font-medium text-blue-400 hover:text-blue-300">Sign in</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/static/js/registration.js"></script>
+{% endblock %}

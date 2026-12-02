@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="SECURE-LOGIN provides identity verification, face matching, and liveness checks for secure application access.">
+    <meta name="theme-color" content="#111827">
+    <title>{% block title %}SECURE-LOGIN | Identity verification for applications{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f8fafc',
+                            100: '#f1f5f9',
+                            200: '#e2e8f0',
+                            300: '#cbd5e1',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#0f172a'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'Segoe UI', 'sans-serif'],
+                        mono: ['SFMono-Regular', 'ui-monospace', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/styles.css">
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 antialiased selection:bg-blue-500 selection:text-white">
+    <header class="border-b border-slate-800 bg-slate-950/95 backdrop-blur-sm sticky top-0 z-50">
+        <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <a href="/" class="flex items-center gap-3">
+                <div class="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-700 bg-slate-900 text-sm font-semibold text-blue-400">
+                    SL
+                </div>
+                <div>
+                    <div class="text-lg font-semibold tracking-tight text-white">SECURE<span class="text-blue-400">LOGIN</span></div>
+                    <div class="text-[10px] uppercase tracking-[0.2em] text-slate-400">Identity verification</div>
+                </div>
+            </a>
+
+            <nav class="hidden md:flex items-center gap-6 text-sm text-slate-300">
+                <a href="/" class="hover:text-white">Home</a>
+                <a href="/security" class="hover:text-white">Security</a>
+                <a href="/#demos" class="hover:text-white">Demos</a>
+                <a href="/developer" class="hover:text-white">Developer Portal</a>
+            </nav>
+
+            <div class="flex items-center gap-3">
+                {% if user %}
+                    <a href="/dashboard" class="inline-flex items-center justify-center rounded-lg border border-slate-700 bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:border-slate-500">Dashboard</a>
+                    <button onclick="logout()" class="inline-flex items-center justify-center rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-300 hover:border-slate-500 hover:text-white">Sign out</button>
+                {% else %}
+                    <a href="/login" class="inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm text-slate-300 hover:text-white">Sign in</a>
+                    <a href="/register" class="inline-flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-500">Get started</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="border-t border-slate-800 bg-slate-950">
+        <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+            <div class="grid gap-8 md:grid-cols-4">
+                <div class="space-y-3">
+                    <div class="text-lg font-semibold tracking-tight text-white">SECURE<span class="text-blue-400">LOGIN</span></div>
+                    <p class="text-sm text-slate-400">Identity verification for application access, built for security teams and product teams.</p>
+                </div>
+                <div>
+                    <h3 class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">Platform</h3>
+                    <ul class="mt-3 space-y-2 text-sm text-slate-300">
+                        <li><a href="/security" class="hover:text-white">Security overview</a></li>
+                        <li><a href="/developer" class="hover:text-white">Developer portal</a></li>
+                        <li><a href="/developer/docs" class="hover:text-white">API docs</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">Company</h3>
+                    <ul class="mt-3 space-y-2 text-sm text-slate-300">
+                        <li><a href="/privacy-policy" class="hover:text-white">Privacy policy</a></li>
+                        <li><a href="/terms" class="hover:text-white">Terms and conditions</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">Contact</h3>
+                    <ul class="mt-3 space-y-2 text-sm text-slate-300">
+                        <li><a href="mailto:hello@securelogin.example" class="hover:text-white">hello@securelogin.example</a></li>
+                        <li>United States</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="mt-8 border-t border-slate-800 pt-6 text-sm text-slate-400">
+                <p>© 2026 SECURE-LOGIN. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-3 pointer-events-none"></div>
+
+    <script src="/static/js/main.js"></script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

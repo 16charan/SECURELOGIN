@@ -1,0 +1,298 @@
+{% extends "base.html" %}
+
+{% block title %}User Dashboard | SECURE-LOGIN{% endblock %}
+
+{% block content %}
+<div class="py-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+    
+    <!-- User Overview Header -->
+    <div class="rounded-3xl bg-slate-900/80 border border-slate-800 p-8 shadow-2xl backdrop-blur-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div class="flex items-center gap-5">
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-600 p-0.5 shadow-xl shadow-cyan-500/25">
+                <div class="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center text-2xl text-cyan-400">
+                    <i class="fa-solid fa-user-astronaut"></i>
+                </div>
+            </div>
+            <div>
+                <div class="flex items-center gap-3">
+                    <h1 class="text-2xl font-black text-white">{{ user.full_name }}</h1>
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-cyan-500/10 text-cyan-400 border border-cyan-500/30">
+                        {{ user.role | upper }}
+                    </span>
+                </div>
+                <p class="text-xs text-slate-400 font-mono mt-0.5">{{ user.email }}</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+            {% if bio %}
+                <span class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-semibold">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span>Biometric Face Enrolled</span>
+                </span>
+            {% else %}
+                <a href="/register" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-semibold hover:bg-amber-500/20 transition">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    <span>Enroll Face Profile</span>
+                </a>
+            {% endif %}
+            <a href="/developer" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-700 transition">
+                Developer Apps
+            </a>
+        </div>
+    </div>
+
+    <!-- Quick Metric Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        
+        <div class="p-6 rounded-2xl bg-slate-900/60 border border-slate-800 backdrop-blur-xl">
+            <div class="flex items-center justify-between text-slate-400 text-xs font-medium mb-3">
+                <span>Identity Status</span>
+                <i class="fa-solid fa-shield-check text-cyan-400"></i>
+            </div>
+            <div class="text-2xl font-black text-white">Verified</div>
+            <p class="text-[11px] text-emerald-400 mt-1 flex items-center gap-1">
+                <i class="fa-solid fa-check"></i> Primary biometric active
+            </p>
+        </div>
+
+        <div class="p-6 rounded-2xl bg-slate-900/60 border border-slate-800 backdrop-blur-xl">
+            <div class="flex items-center justify-between text-slate-400 text-xs font-medium mb-3">
+                <span>Recognition Engine</span>
+                <i class="fa-solid fa-brain text-purple-400"></i>
+            </div>
+            <div class="text-2xl font-black text-white">SFace CNN</div>
+            <p class="text-[11px] text-slate-400 mt-1">128-d Vector Template</p>
+        </div>
+
+        <div class="p-6 rounded-2xl bg-slate-900/60 border border-slate-800 backdrop-blur-xl">
+            <div class="flex items-center justify-between text-slate-400 text-xs font-medium mb-3">
+                <span>Connected Apps</span>
+                <i class="fa-solid fa-network-wired text-indigo-400"></i>
+            </div>
+            <div class="text-2xl font-black text-white" id="connected-apps-count">3</div>
+            <p class="text-[11px] text-slate-400 mt-1">OAuth 2.0 authorizations</p>
+        </div>
+
+        <div class="p-6 rounded-2xl bg-slate-900/60 border border-slate-800 backdrop-blur-xl">
+            <div class="flex items-center justify-between text-slate-400 text-xs font-medium mb-3">
+                <span>Active Sessions</span>
+                <i class="fa-solid fa-laptop text-emerald-400"></i>
+            </div>
+            <div class="text-2xl font-black text-white" id="active-sessions-count">1</div>
+            <p class="text-[11px] text-slate-400 mt-1">Current device session</p>
+        </div>
+
+    </div>
+
+    <!-- Main Grid: Connected Apps & Security Timeline -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <!-- Left: Connected Applications (2 Cols) -->
+        <div class="lg:col-span-2 space-y-6">
+            
+            <div class="rounded-3xl bg-slate-900/70 border border-slate-800 p-8 backdrop-blur-xl shadow-xl">
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <h2 class="text-lg font-bold text-white">Connected Applications</h2>
+                        <p class="text-xs text-slate-400">External applications authorized to use your biometric identity</p>
+                    </div>
+                    <span class="text-xs text-slate-400 font-mono">OAuth 2.0</span>
+                </div>
+
+                <div id="connected-apps-list" class="space-y-4">
+                    <div class="text-center py-6 text-slate-500 text-xs">Loading authorized applications...</div>
+                </div>
+            </div>
+
+            <!-- Active Sessions Card -->
+            <div class="rounded-3xl bg-slate-900/70 border border-slate-800 p-8 backdrop-blur-xl shadow-xl">
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <h2 class="text-lg font-bold text-white">Active Device Sessions</h2>
+                        <p class="text-xs text-slate-400">Manage signed-in browsers and access tokens</p>
+                    </div>
+                </div>
+
+                <div id="sessions-list" class="space-y-3">
+                    <div class="text-center py-6 text-slate-500 text-xs">Loading active sessions...</div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Right: Biometric Credential Details & Activity Timeline -->
+        <div class="space-y-6">
+            
+            <!-- Biometric Template Metadata Card -->
+            <div class="rounded-3xl bg-slate-900/70 border border-slate-800 p-8 backdrop-blur-xl shadow-xl">
+                <h3 class="text-base font-bold text-white mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-fingerprint text-cyan-400"></i>
+                    <span>Biometric Credential</span>
+                </h3>
+
+                {% if bio %}
+                    <div class="space-y-3 text-xs font-mono">
+                        <div class="flex justify-between py-2 border-b border-slate-800 text-slate-400">
+                            <span>Status:</span>
+                            <span class="text-emerald-400 font-bold">Active</span>
+                        </div>
+                        <div class="flex justify-between py-2 border-b border-slate-800 text-slate-400">
+                            <span>CNN Model:</span>
+                            <span class="text-white">{{ bio.model_name }}</span>
+                        </div>
+                        <div class="flex justify-between py-2 border-b border-slate-800 text-slate-400">
+                            <span>Embedding:</span>
+                            <span class="text-cyan-400">{{ bio.embedding_dim }}-dimensional float32</span>
+                        </div>
+                        <div class="flex justify-between py-2 border-b border-slate-800 text-slate-400">
+                            <span>Template Quality:</span>
+                            <span class="text-emerald-400">{{ (bio.quality_score * 100) | round(1) }}%</span>
+                        </div>
+                        <div class="flex justify-between py-2 border-b border-slate-800 text-slate-400">
+                            <span>Enrolled Date:</span>
+                            <span class="text-white">{{ bio.enrolled_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                        </div>
+                        <div class="pt-2">
+                            <a href="/register" class="w-full py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs text-center block font-sans font-medium transition">
+                                Re-Enroll Biometric Face
+                            </a>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="text-center py-6 text-slate-400 text-xs space-y-3">
+                        <p>No biometric face template registered yet.</p>
+                        <a href="/register" class="inline-block py-2.5 px-4 rounded-xl bg-cyan-500 text-black font-bold text-xs">
+                            Enroll Face Now
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Recent Activity Timeline -->
+            <div class="rounded-3xl bg-slate-900/70 border border-slate-800 p-8 backdrop-blur-xl shadow-xl">
+                <h3 class="text-base font-bold text-white mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-clock-rotate-left text-indigo-400"></i>
+                    <span>Recent Activity</span>
+                </h3>
+
+                <div id="activity-timeline" class="space-y-3 max-h-96 overflow-y-auto pr-1">
+                    <div class="text-center py-6 text-slate-500 text-xs">Loading activity log...</div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    loadDashboardData();
+});
+
+async function loadDashboardData() {
+    try {
+        // 1. Connected Apps
+        const appsRes = await fetch("/api/user/connected-apps");
+        if (appsRes.ok) {
+            const apps = await appsRes.json();
+            const container = document.getElementById("connected-apps-list");
+            document.getElementById("connected-apps-count").innerText = apps.length;
+            if (apps.length === 0) {
+                container.innerHTML = `<div class="text-center py-8 text-slate-500 text-xs">No external applications connected yet. Try the demo portals below.</div>`;
+            } else {
+                container.innerHTML = apps.map(a => `
+                    <div class="flex items-center justify-between p-4 rounded-2xl bg-slate-950/60 border border-slate-800">
+                        <div class="flex items-center gap-4">
+                            <div class="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center text-lg border border-indigo-500/20">
+                                <i class="fa-solid fa-cubes"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-bold text-white">${escapeHtml(a.client_name)}</h4>
+                                <p class="text-[11px] text-slate-400 font-mono">Scopes: ${escapeHtml(a.scopes)}</p>
+                            </div>
+                        </div>
+                        <button onclick="revokeApp('${a.client_id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 text-xs font-medium transition">
+                            Revoke Access
+                        </button>
+                    </div>
+                `).join("");
+            }
+        }
+
+        // 2. Active Sessions
+        const sessRes = await fetch("/api/user/sessions");
+        if (sessRes.ok) {
+            const sessions = await sessRes.json();
+            document.getElementById("active-sessions-count").innerText = sessions.length;
+            const container = document.getElementById("sessions-list");
+            container.innerHTML = sessions.map(s => `
+                <div class="flex items-center justify-between p-3.5 rounded-xl bg-slate-950/60 border border-slate-800 text-xs">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-desktop text-cyan-400"></i>
+                        <div>
+                            <div class="font-mono text-slate-300">${escapeHtml(s.ip_address)}</div>
+                            <div class="text-[10px] text-slate-500 truncate max-w-xs">${escapeHtml(s.user_agent || "Browser Session")}</div>
+                        </div>
+                    </div>
+                    <button onclick="terminateSession(${s.id})" class="text-rose-400 hover:text-rose-300 text-xs">Terminate</button>
+                </div>
+            `).join("");
+        }
+
+        // 3. Activity Timeline
+        const actRes = await fetch("/api/user/activity");
+        if (actRes.ok) {
+            const logs = await actRes.json();
+            const container = document.getElementById("activity-timeline");
+            if (logs.length === 0) {
+                container.innerHTML = `<div class="text-center py-6 text-slate-500 text-xs">No recent events.</div>`;
+            } else {
+                container.innerHTML = logs.map(l => `
+                    <div class="p-3 rounded-xl bg-slate-950/40 border border-slate-800/80 text-xs flex items-center justify-between">
+                        <div class="space-y-0.5">
+                            <div class="font-mono font-semibold ${l.status === 'SUCCESS' ? 'text-emerald-400' : 'text-rose-400'}">${escapeHtml(l.event_type)}</div>
+                            <div class="text-[10px] text-slate-500">${new Date(l.timestamp).toLocaleString()}</div>
+                        </div>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-mono ${l.status === 'SUCCESS' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-rose-500/10 text-rose-400'}">
+                            ${l.status}
+                        </span>
+                    </div>
+                `).join("");
+            }
+        }
+    } catch (e) {
+        console.error("Failed to load dashboard data:", e);
+    }
+}
+
+async function revokeApp(clientId) {
+    if (!confirm("Revoke access for this application? You will need to re-authorize next time you login.")) return;
+    try {
+        const res = await fetch(`/api/user/connected-apps/${clientId}/revoke`, { method: "POST" });
+        if (res.ok) {
+            showToast("Application access revoked", "success");
+            loadDashboardData();
+        }
+    } catch (e) {
+        showToast("Failed to revoke application", "error");
+    }
+}
+
+async function terminateSession(sessId) {
+    try {
+        const res = await fetch(`/api/user/sessions/${sessId}/terminate`, { method: "POST" });
+        if (res.ok) {
+            showToast("Session terminated", "success");
+            loadDashboardData();
+        }
+    } catch (e) {
+        showToast("Failed to terminate session", "error");
+    }
+}
+</script>
+{% endblock %}

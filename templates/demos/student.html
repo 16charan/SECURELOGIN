@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Portal | Cyber University</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body class="bg-[#0a0f1d] text-slate-100 font-sans min-h-screen p-6 sm:p-12 flex flex-col justify-between">
+    
+    <div class="max-w-4xl mx-auto w-full">
+        
+        <!-- Portal Nav Header -->
+        <header class="flex items-center justify-between pb-8 border-b border-slate-800 mb-8">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-600/20 text-indigo-400 flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold text-white">Cyber University Student Portal</h1>
+                    <span class="text-xs text-indigo-400 font-mono">External OAuth Client &bull; Port 8001 / Route</span>
+                </div>
+            </div>
+
+            {% if profile %}
+                <div class="flex items-center gap-3">
+                    <span class="text-xs font-mono text-slate-400">{{ profile.name }}</span>
+                    <a href="/demo/student/logout" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium">Log out</a>
+                </div>
+            {% endif %}
+        </header>
+
+        {% if not profile %}
+            <!-- Unauthenticated Login Screen -->
+            <div class="max-w-md mx-auto text-center py-16 space-y-6">
+                <div class="w-20 h-20 rounded-3xl bg-indigo-600/20 text-indigo-400 flex items-center justify-center text-4xl mx-auto border border-indigo-500/30 shadow-xl shadow-indigo-600/20">
+                    <i class="fa-solid fa-user-graduate"></i>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-black text-white">Academic Portal Access</h2>
+                    <p class="text-xs text-slate-400 mt-2">
+                        This application delegates authentication to Secure-Login. Click below to verify your face and sign in.
+                    </p>
+                </div>
+                <a href="/demo/student/login"
+                   class="w-full py-4 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-xl shadow-indigo-600/25 transition flex items-center justify-center gap-3">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span>Login with Secure-Login</span>
+                </a>
+                <div class="text-[11px] text-slate-500 font-mono">
+                    Client ID: sl_client_student_portal_2026 &bull; Independent Cookie Session
+                </div>
+            </div>
+        {% else %}
+            <!-- Authenticated Student Dashboard -->
+            <div class="space-y-6">
+                <nav aria-label="Student portal sections" class="flex flex-wrap gap-2 rounded-2xl bg-slate-900/80 border border-slate-800 p-3 text-xs">
+                    <a href="#overview" class="rounded-lg bg-indigo-500/15 px-3 py-2 text-indigo-200">Overview</a>
+                    <a href="#courses" class="rounded-lg px-3 py-2 text-slate-300 hover:bg-slate-800">Courses</a>
+                    <a href="#schedule" class="rounded-lg px-3 py-2 text-slate-300 hover:bg-slate-800">Schedule</a>
+                    <a href="#profile" class="rounded-lg px-3 py-2 text-slate-300 hover:bg-slate-800">Profile</a>
+                </nav>
+                
+                <div id="overview" class="p-6 rounded-3xl bg-indigo-950/20 border border-indigo-500/30 flex items-center justify-between">
+                    <div class="flex items-center gap-4">
+                        <div aria-label="Profile initials" class="h-14 w-14 rounded-full bg-indigo-500/20 border border-indigo-400/40 flex items-center justify-center text-xl font-bold text-indigo-200">{{ profile.name[:1]|upper }}</div>
+                        <div>
+                            <div class="text-xs text-indigo-400 font-mono">SIGNED IN THROUGH SECURE-LOGIN</div>
+                            <div class="text-xl font-bold text-white mt-1">Welcome, {{ profile.name }}</div>
+                            <div class="text-xs text-slate-400 font-mono">{{ profile.email }} &bull; Student ID: #CS-2026-9814</div>
+                        </div>
+                    </div>
+                    <span class="px-3 py-1.5 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-xs font-mono font-bold">
+                        Sample student data
+                    </span>
+                </div>
+
+                <!-- Academic Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800">
+                        <div class="text-xs font-mono text-slate-400 mb-1">CUMULATIVE GPA</div>
+                        <div class="text-3xl font-black text-white">3.78</div>
+                        <div class="text-xs text-emerald-400 mt-2">Sample demo record</div>
+                    </div>
+                    <div id="courses" class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800">
+                        <div class="text-xs font-mono text-slate-400 mb-1">REGISTERED CREDITS</div>
+                        <div class="text-3xl font-black text-white">42</div>
+                        <div class="text-xs text-slate-400 mt-2">Credits completed</div>
+                    </div>
+                    <div class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800">
+                        <div class="text-xs font-mono text-slate-400 mb-1">LIBRARY PASS STATUS</div>
+                        <div class="text-3xl font-black text-indigo-400">ACTIVE</div>
+                        <div class="text-xs text-slate-400 mt-2">Biometric Badge Enabled</div>
+                    </div>
+                </div>
+
+                <!-- Enrolled Classes -->
+                <div class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800">
+                    <h3 class="text-sm font-bold text-white mb-4">Current Enrolled Courses</h3>
+                    <div class="space-y-3 text-xs font-mono">
+                        <div class="flex justify-between p-3 bg-slate-950 rounded-xl border border-slate-800">
+                            <div><strong class="text-white">CS401: Computer Vision &amp; Facial Recognition</strong> &bull; Prof. Alan Turing</div>
+                            <span class="text-emerald-400 font-bold">Grade: A</span>
+                        </div>
+                        <div class="flex justify-between p-3 bg-slate-950 rounded-xl border border-slate-800">
+                            <div><strong class="text-white">CY502: Identity Protocols &amp; Cryptography</strong> &bull; Prof. Ron Rivest</div>
+                            <span class="text-emerald-400 font-bold">Grade: A+</span>
+                        </div>
+                        <div class="flex justify-between p-3 bg-slate-950 rounded-xl border border-slate-800">
+                            <div><strong class="text-white">AI301: Deep Convolutional Neural Networks</strong> &bull; Prof. Yann LeCun</div>
+                            <span class="text-emerald-400 font-bold">Grade: A</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <section class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800">
+                        <div class="flex items-center justify-between mb-5">
+                            <div>
+                                <h3 class="text-sm font-bold text-white">Academic performance</h3>
+                                <p class="text-xs text-slate-500 mt-1">Demo term averages</p>
+                            </div>
+                            <span class="text-xs text-indigo-300">Fall 2026</span>
+                        </div>
+                        <div class="flex items-end gap-4 h-36 border-b border-slate-700 px-2">
+                            <div class="flex-1 h-[62%] rounded-t-lg bg-indigo-500/80" title="September: 3.4 GPA"></div>
+                            <div class="flex-1 h-[73%] rounded-t-lg bg-indigo-500/80" title="October: 3.6 GPA"></div>
+                            <div class="flex-1 h-[82%] rounded-t-lg bg-indigo-500/80" title="November: 3.8 GPA"></div>
+                            <div class="flex-1 h-[88%] rounded-t-lg bg-cyan-400" title="December: 3.9 GPA"></div>
+                        </div>
+                        <div class="flex justify-between text-[11px] text-slate-500 mt-2"><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span></div>
+                        <div class="mt-6">
+                            <div class="flex justify-between text-xs mb-2"><span class="text-slate-300">Attendance</span><strong class="text-white">94%</strong></div>
+                            <div class="h-2 rounded-full bg-slate-800"><div class="h-2 w-[94%] rounded-full bg-emerald-400"></div></div>
+                        </div>
+                    </section>
+                    <section id="schedule" class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800">
+                        <h3 class="text-sm font-bold text-white mb-4">Upcoming schedule</h3>
+                        <div class="space-y-3 text-sm">
+                            <div class="flex gap-3 p-3 rounded-xl bg-slate-950 border border-slate-800">
+                                <span class="text-indigo-300 font-semibold">NOV 24</span>
+                                <div><strong class="block text-white text-xs">Computer Vision midterm</strong><span class="text-[11px] text-slate-500">09:00 · Hall B204</span></div>
+                            </div>
+                            <div class="flex gap-3 p-3 rounded-xl bg-slate-950 border border-slate-800">
+                                <span class="text-indigo-300 font-semibold">NOV 27</span>
+                                <div><strong class="block text-white text-xs">Cryptography assignment</strong><span class="text-[11px] text-slate-500">Due 23:59 · Online submission</span></div>
+                            </div>
+                            <div class="flex gap-3 p-3 rounded-xl bg-slate-950 border border-slate-800">
+                                <span class="text-indigo-300 font-semibold">DEC 02</span>
+                                <div><strong class="block text-white text-xs">AI project checkpoint</strong><span class="text-[11px] text-slate-500">14:30 · Lab 3</span></div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <section class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-sm font-bold text-white">Recent activity & notifications</h3>
+                        <a href="#profile" class="text-xs text-indigo-300 hover:text-indigo-200">Profile settings</a>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                        <div class="p-4 rounded-xl bg-slate-950 border border-slate-800"><span class="text-emerald-400">Grade posted</span><p class="text-slate-400 mt-2">AI Foundations · A- · Nov 17</p></div>
+                        <div class="p-4 rounded-xl bg-slate-950 border border-slate-800"><span class="text-cyan-300">Library notice</span><p class="text-slate-400 mt-2">Study room booking confirmed · Nov 19</p></div>
+                        <div class="p-4 rounded-xl bg-slate-950 border border-slate-800"><span class="text-amber-300">Deadline reminder</span><p class="text-slate-400 mt-2">Cryptography assignment due in 8 days</p></div>
+                    </div>
+                    <p id="profile" class="text-[11px] text-slate-500 mt-4">Signed in as {{ profile.email }}. Academic records shown here are illustrative demo data.</p>
+                </section>
+
+            </div>
+        {% endif %}
+
+    </div>
+
+    <footer class="text-center text-xs text-slate-500 font-mono mt-12">
+        <a href="/" class="text-indigo-400 hover:underline">Return to Secure-Login Hub</a> &bull; Independent Application Simulation
+    </footer>
+
+</body>
+</html>

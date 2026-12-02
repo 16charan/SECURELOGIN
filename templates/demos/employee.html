@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <title>Employee Portal | CyberTech Global</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body class="bg-[#060c18] text-slate-100 font-sans min-h-screen p-6 sm:p-12 flex flex-col justify-between">
+    
+    <div class="max-w-4xl mx-auto w-full">
+        
+        <!-- Portal Nav Header -->
+        <header class="flex items-center justify-between pb-8 border-b border-slate-800 mb-8">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-600/20 text-emerald-400 flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-id-badge"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold text-white">CyberTech Enterprise Employee Portal</h1>
+                    <span class="text-xs text-emerald-400 font-mono">External OAuth Client &bull; Port 8002 / Route</span>
+                </div>
+            </div>
+
+            {% if profile %}
+                <div class="flex items-center gap-3">
+                    <span class="text-xs font-mono text-slate-400">{{ profile.name }}</span>
+                    <a href="/demo/employee/logout" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium">Log out</a>
+                </div>
+            {% endif %}
+        </header>
+
+        {% if not profile %}
+            <!-- Unauthenticated Login Screen -->
+            <div class="max-w-md mx-auto text-center py-16 space-y-6">
+                <div class="w-20 h-20 rounded-3xl bg-emerald-600/20 text-emerald-400 flex items-center justify-center text-4xl mx-auto border border-emerald-500/30 shadow-xl shadow-emerald-600/20">
+                    <i class="fa-solid fa-briefcase"></i>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-black text-white">Employee Intranet Login</h2>
+                    <p class="text-xs text-slate-400 mt-2">
+                        Access corporate resources and shift attendance using your federated biometric identity.
+                    </p>
+                </div>
+                <a href="/demo/employee/login"
+                   class="w-full py-4 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-xl shadow-emerald-600/25 transition flex items-center justify-center gap-3">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span>Login with Secure-Login</span>
+                </a>
+                <div class="text-[11px] text-slate-500 font-mono">
+                    Client ID: sl_client_employee_portal_2026 &bull; Independent Cookie Session
+                </div>
+            </div>
+        {% else %}
+            <!-- Authenticated Employee Dashboard -->
+            <div class="space-y-6">
+                <nav aria-label="Employee portal sections" class="flex flex-wrap gap-2 rounded-2xl bg-slate-900/80 border border-slate-800 p-3 text-xs">
+                    <a href="#overview" class="rounded-lg bg-emerald-500/15 px-3 py-2 text-emerald-200">Overview</a>
+                    <a href="#tasks" class="rounded-lg px-3 py-2 text-slate-300 hover:bg-slate-800">Tasks</a>
+                    <a href="#leave" class="rounded-lg px-3 py-2 text-slate-300 hover:bg-slate-800">Leave</a>
+                    <a href="#profile" class="rounded-lg px-3 py-2 text-slate-300 hover:bg-slate-800">Profile</a>
+                </nav>
+                
+                <div id="overview" class="p-6 rounded-3xl bg-emerald-950/20 border border-emerald-500/30 flex items-center justify-between">
+                    <div class="flex items-center gap-4">
+                        <div aria-label="Profile initials" class="h-14 w-14 rounded-full bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-xl font-bold text-emerald-200">{{ profile.name[:1]|upper }}</div>
+                        <div>
+                            <div class="text-xs text-emerald-400 font-mono">SIGNED IN THROUGH SECURE-LOGIN</div>
+                            <div class="text-xl font-bold text-white mt-1">Staff Member: {{ profile.name }}</div>
+                            <div class="text-xs text-slate-400 font-mono">{{ profile.email }} &bull; Sample employee profile</div>
+                        </div>
+                    </div>
+                    <span class="px-3 py-1.5 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-xs font-mono font-bold">
+                        Shift Status: Clocked In
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800">
+                        <div class="text-xs font-mono text-slate-400 mb-1">WEEKLY HOURS</div>
+                        <div class="text-2xl font-black text-white">32 / 40 hrs</div>
+                        <div class="text-xs text-emerald-400 mt-2">Sample timesheet</div>
+                    </div>
+                    <div class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800">
+                        <div class="text-xs font-mono text-slate-400 mb-1">ATTENDANCE</div>
+                        <div class="text-2xl font-black text-emerald-400">96%</div>
+                        <div class="text-xs text-slate-400 mt-2">This month · demo data</div>
+                    </div>
+                    <div class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800">
+                        <div class="text-xs font-mono text-slate-400 mb-1">LEAVE BALANCE</div>
+                        <div class="text-2xl font-black text-white">12 days</div>
+                        <div class="text-xs text-slate-400 mt-2">Annual leave available</div>
+                    </div>
+                </div>
+
+                <div class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-3">
+                    <h3 class="text-sm font-bold text-white">Enterprise Systems Directory</h3>
+                    <div class="grid grid-cols-2 gap-3 text-xs font-mono">
+                        <div class="p-3 bg-slate-950 rounded-xl border border-slate-800 flex items-center justify-between">
+                            <span>VPN Gateway (US-East)</span>
+                            <span class="text-emerald-400">Connected</span>
+                        </div>
+                        <div class="p-3 bg-slate-950 rounded-xl border border-slate-800 flex items-center justify-between">
+                            <span>GitLab Enterprise</span>
+                            <span class="text-emerald-400">Authenticated</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <section id="tasks" class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-sm font-bold text-white">My tasks</h3>
+                            <a href="#profile" class="text-xs text-emerald-300 hover:text-emerald-200">Profile settings</a>
+                        </div>
+                        <div class="space-y-3 text-xs">
+                            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-950 border border-slate-800"><span class="text-slate-200">Review access audit</span><span class="text-amber-300">Due today</span></div>
+                            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-950 border border-slate-800"><span class="text-slate-200">Update incident runbook</span><span class="text-cyan-300">In progress</span></div>
+                            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-950 border border-slate-800"><span class="text-slate-200">Quarterly team goals</span><span class="text-slate-400">Due Nov 27</span></div>
+                        </div>
+                        <div class="mt-5">
+                            <div class="flex justify-between text-xs mb-2"><span class="text-slate-400">Weekly attendance</span><strong class="text-white">4 of 5 days</strong></div>
+                            <div class="h-2 rounded-full bg-slate-800"><div class="h-2 w-4/5 rounded-full bg-emerald-400"></div></div>
+                        </div>
+                    </section>
+                    <section id="meetings" class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800">
+                        <h3 class="text-sm font-bold text-white mb-4">Upcoming meetings</h3>
+                        <div class="space-y-3 text-xs">
+                            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800"><strong class="text-white">Security stand-up</strong><p class="text-slate-500 mt-1">Today · 10:30 · Room Cedar</p></div>
+                            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800"><strong class="text-white">Architecture review</strong><p class="text-slate-500 mt-1">Tomorrow · 14:00 · Video call</p></div>
+                            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800"><strong class="text-white">Leave request status</strong><p class="text-emerald-300 mt-1">No pending requests · sample data</p></div>
+                        </div>
+                    </section>
+                </div>
+
+                <section id="leave" class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                        <div>
+                            <h3 class="text-sm font-bold text-white">Leave requests</h3>
+                            <p class="text-xs text-slate-500 mt-1">Requests are saved to this demo employee account.</p>
+                        </div>
+                        <span class="text-xs text-emerald-300">Available balance: 12 days · sample</span>
+                    </div>
+                    {% if leave_submitted %}
+                        <div class="mb-4 rounded-lg border border-emerald-500/30 bg-emerald-950/30 p-3 text-xs text-emerald-300" role="status">Your leave request was submitted.</div>
+                    {% endif %}
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <form method="post" action="/demo/employee/leave" class="space-y-3">
+                            <input type="hidden" name="csrf_token" value="{{ profile.csrf_token }}">
+                            <div class="grid grid-cols-2 gap-3">
+                                <label class="text-xs text-slate-300">From<input required type="date" name="start_date" class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white"></label>
+                                <label class="text-xs text-slate-300">To<input required type="date" name="end_date" class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white"></label>
+                            </div>
+                            <label class="block text-xs text-slate-300">Reason<textarea required minlength="5" maxlength="500" name="reason" rows="2" class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white" placeholder="Add a short reason"></textarea></label>
+                            <button class="rounded-lg bg-emerald-500 px-4 py-2.5 text-xs font-bold text-slate-950 hover:bg-emerald-400" type="submit">Submit leave request</button>
+                        </form>
+                        <div class="space-y-2">
+                            {% if leave_requests %}
+                                {% for leave in leave_requests %}
+                                    <div class="flex items-center justify-between gap-3 rounded-xl bg-slate-950 border border-slate-800 p-3 text-xs">
+                                        <span class="text-slate-300">{{ leave.start_date.strftime("%b %d") }} – {{ leave.end_date.strftime("%b %d, %Y") }}</span>
+                                        <span class="text-amber-300">{{ leave.status }}</span>
+                                    </div>
+                                {% endfor %}
+                            {% else %}
+                                <div class="rounded-xl border border-dashed border-slate-700 p-5 text-center text-xs text-slate-500">No leave requests yet.</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </section>
+
+                <section id="profile" class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800">
+                    <h3 class="text-sm font-bold text-white mb-3">Profile & notifications</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800"><span class="text-slate-500">Employee ID</span><p class="text-white mt-1">EMP-2048</p></div>
+                        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800"><span class="text-slate-500">Department</span><p class="text-white mt-1">Product Engineering</p></div>
+                        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800"><span class="text-slate-500">Designation</span><p class="text-white mt-1">Security Analyst</p></div>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-4">All employee records on this demo page are illustrative and are not connected to payroll or production systems.</p>
+                </section>
+
+            </div>
+        {% endif %}
+
+    </div>
+
+    <footer class="text-center text-xs text-slate-500 font-mono mt-12">
+        <a href="/" class="text-emerald-400 hover:underline">Return to Secure-Login Hub</a> &bull; Independent Application Simulation
+    </footer>
+
+</body>
+</html>

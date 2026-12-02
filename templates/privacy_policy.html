@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Privacy Policy | SECURE-LOGIN{% endblock %}
+
+{% block content %}
+<section class="legal-page py-20">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+        <p class="section-label">Privacy policy</p>
+        <h1 class="text-white">Privacy policy</h1>
+        <p class="mt-4">This privacy policy explains how SECURE-LOGIN handles personal information, biometric data, and application access records.</p>
+
+        <div class="mt-10 space-y-8 text-slate-300">
+            <div>
+                <h2 class="text-xl font-semibold text-white">1. Information we collect</h2>
+                <p class="mt-3">We may collect account details such as name, email address, user role, and authentication metadata required to support signed-in access and identity verification workflows.</p>
+            </div>
+
+            <div>
+                <h2 class="text-xl font-semibold text-white">2. Biometric information</h2>
+                <p class="mt-3">Biometric templates are processed for verification and liveness checks. We do not treat biometric data as a replacement for legal consent or operational controls, and we do not expose biometric data to third-party applications.</p>
+            </div>
+
+            <div>
+                <h2 class="text-xl font-semibold text-white">3. Use of data</h2>
+                <p class="mt-3">We use personal and biometric data to authenticate users, support security monitoring, maintain audit logs, and provide account access in accordance with the permissions granted by the account owner.</p>
+            </div>
+
+            <div>
+                <h2 class="text-xl font-semibold text-white">4. Security controls</h2>
+                <p class="mt-3">We apply access controls, session isolation, and system logging to reduce unauthorized access and support operational review. However, no digital system is completely risk-free, and users are responsible for maintaining secure credentials and authorized access.</p>
+            </div>
+
+            <div>
+                <h2 class="text-xl font-semibold text-white">5. Retention</h2>
+                <p class="mt-3">We retain data only as long as needed to provide the service, satisfy contractual or legal obligations, or maintain security records. Users may request a review or update of their account information where applicable.</p>
+            </div>
+
+            <div>
+                <h2 class="text-xl font-semibold text-white">6. Contact</h2>
+                <p class="mt-3">Questions about this policy can be sent to hello@securelogin.example.</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
