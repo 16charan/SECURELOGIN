@@ -5,3 +5,5 @@ __pycache__/
 secure_login.db
 secure_vault_storage/
 test_*.db
+venv/
+*.db
