@@ -4,10 +4,13 @@ Secure-Login is a FastAPI identity-provider demo with biometric enrollment/login
 
 ## Windows setup
 
-Use PowerShell from the project directory:
+Install Python 3.11, Git, and Git LFS first. Then use PowerShell:
 
 ```powershell
-cd C:\path\to\SECURE-LOGIN
+git lfs install
+git clone https://github.com/16charan/SECURELOGIN.git
+cd SECURELOGIN
+git lfs pull
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
@@ -23,6 +26,8 @@ python -c "import secrets; print(secrets.token_urlsafe(48))"
 
 Set `ADMIN_BOOTSTRAP_PASSWORD` before the first run if you want to choose the initial admin password. If it is unset in development, Secure-Login generates and prints a one-time password when it creates a new local admin account. Existing users and password hashes are not overwritten.
 Demo OAuth client secrets are generated for each process by default and synchronized with the local database at startup. Set the corresponding `DEMO_*_CLIENT_SECRET` values in `.env` only when stable demo credentials are needed across restarts.
+
+The first admin login uses `admin@securelogin.io` and either the `ADMIN_BOOTSTRAP_PASSWORD` you configured or the one-time password printed during the first startup. Keep `.env` private and do not share the password.
 
 Start the application:
 
