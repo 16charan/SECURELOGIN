@@ -1,4 +1,4 @@
-# SECURE-LOGIN
+  # SECURE-LOGIN
 
 Secure-Login is a FastAPI identity-provider demo with biometric enrollment/login, OAuth 2.0 authorization-code flow, and three separate integrated demo applications.
 
@@ -33,18 +33,6 @@ Start the application:
 
 ```powershell
 python run.py
-```
-
-Open the identity provider and integrated portals:
-
-- Secure-Login: <http://127.0.0.1:8000/>
-- Admin Console (admin login required): <http://127.0.0.1:8000/secure-admin-panel>
-- Student Portal: <http://127.0.0.1:8000/demo/student>
-- Employee Portal: <http://127.0.0.1:8000/demo/employee>
-- Digital Vault: <http://127.0.0.1:8000/demo/vault>
-- OpenID Connect discovery: <http://127.0.0.1:8000/.well-known/openid-configuration>
-
-The three portal routes are served by the main application. Optional standalone demo servers on ports 8001-8003 start only when explicitly requested with `python run.py --standalone-demos`.
 
 ## Authentication and integrations
 
