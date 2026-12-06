@@ -122,14 +122,15 @@ def seed_initial_data():
             if not settings.ADMIN_BOOTSTRAP_PASSWORD:
                 print(f"[Seed] One-time development admin password: {bootstrap_password}")
 
-        # 2. Seed Demo OAuth Applications
+        # 2. Seed Demo OAuth Applications, including deployed HTTPS callbacks.
+        public_base = getattr(settings, "PUBLIC_SITE_URL", "").rstrip("/")
         demos = [
             {
                 "id": "sl_client_student_portal_2026",
                 "secret": settings.DEMO_STUDENT_CLIENT_SECRET,
                 "name": "Student Portal",
                 "desc": "University academic portal and course management",
-                "uris": "http://localhost:8001/callback,http://127.0.0.1:8001/callback,http://localhost:8000/demo/student/callback,http://127.0.0.1:8000/demo/student/callback",
+                "uris": ["http://localhost:8001/callback", "http://127.0.0.1:8001/callback", "http://localhost:8000/demo/student/callback", "http://127.0.0.1:8000/demo/student/callback", f"{public_base}/demo/student/callback" if public_base else None],
                 "type": "web"
             },
             {
@@ -137,7 +138,7 @@ def seed_initial_data():
                 "secret": settings.DEMO_EMPLOYEE_CLIENT_SECRET,
                 "name": "Employee Portal",
                 "desc": "Corporate intranet, attendance & payroll system",
-                "uris": "http://localhost:8002/callback,http://127.0.0.1:8002/callback,http://localhost:8000/demo/employee/callback,http://127.0.0.1:8000/demo/employee/callback",
+                "uris": ["http://localhost:8002/callback", "http://127.0.0.1:8002/callback", "http://localhost:8000/demo/employee/callback", "http://127.0.0.1:8000/demo/employee/callback", f"{public_base}/demo/employee/callback" if public_base else None],
                 "type": "web"
             },
             {
@@ -145,12 +146,13 @@ def seed_initial_data():
                 "secret": settings.DEMO_VAULT_CLIENT_SECRET,
                 "name": "Secure Vault",
                 "desc": "High-security cryptographic asset and vault management",
-                "uris": "http://localhost:8003/callback,http://127.0.0.1:8003/callback,http://localhost:8000/demo/vault/callback,http://127.0.0.1:8000/demo/vault/callback",
+                "uris": ["http://localhost:8003/callback", "http://127.0.0.1:8003/callback", "http://localhost:8000/demo/vault/callback", "http://127.0.0.1:8000/demo/vault/callback", f"{public_base}/demo/vault/callback" if public_base else None],
                 "type": "web"
             }
         ]
 
         for d in demos:
+            configured_uris = [uri for uri in d["uris"] if uri]
             client = db.query(OAuthClient).filter(OAuthClient.client_id == d["id"]).first()
             if not client:
                 client = OAuthClient(
@@ -158,7 +160,7 @@ def seed_initial_data():
                     client_secret_hash=hash_token(d["secret"]),
                     client_name=d["name"],
                     description=d["desc"],
-                    redirect_uris=d["uris"],
+                    redirect_uris=",".join(configured_uris),
                     app_type=d["type"],
                     is_active=True,
                     is_trusted=True,
@@ -167,7 +169,13 @@ def seed_initial_data():
                 db.add(client)
                 print(f"[Seed] Registered demo client: {d['name']}")
             else:
+                # Preserve existing callbacks and append missing configured URLs.
                 client.client_secret_hash = hash_token(d["secret"])
+                existing_uris = [uri.strip() for uri in (client.redirect_uris or "").replace("\n", ",").split(",") if uri.strip()]
+                for uri in configured_uris:
+                    if uri not in existing_uris:
+                        existing_uris.append(uri)
+                client.redirect_uris = ",".join(existing_uris)
         db.commit()
     finally:
         db.close()
@@ -387,6 +395,14 @@ DEMO_APPLICATIONS = {
 }
 
 
+def _get_public_base_url(request: Request) -> str:
+    """Return the canonical externally visible base URL for OAuth redirects."""
+    configured_url = getattr(settings, "PUBLIC_SITE_URL", "")
+    if configured_url:
+        return configured_url.rstrip("/")
+    return str(request.base_url).rstrip("/")
+
+
 def _demo_config(app_key: str) -> dict:
     config = DEMO_APPLICATIONS.get(app_key)
     if not config:
@@ -479,7 +495,7 @@ def demo_login(app_key: str, request: Request, db: Session = Depends(get_db)):
             detail=f"This account is registered only for the {current_user.selected_demo} demo."
         )
     client = authenticate_oauth_client(db, config["client_id"], config["client_secret"])
-    redirect_uri = f"{str(request.base_url).rstrip('/')}/demo/{app_key}/callback"
+    redirect_uri = f"{_get_public_base_url(request)}/demo/{app_key}/callback"
     valid_uris = [uri.strip() for uri in client.redirect_uris.replace("\n", ",").split(",") if uri.strip()]
     if redirect_uri not in valid_uris:
         raise HTTPException(status_code=400, detail="This demo's callback URL is not registered.")
@@ -531,7 +547,7 @@ def demo_callback(
     if not transaction:
         raise HTTPException(status_code=400, detail="OAuth state is invalid, expired, or already used.")
 
-    redirect_uri = f"{str(request.base_url).rstrip('/')}/demo/{app_key}/callback"
+    redirect_uri = f"{_get_public_base_url(request)}/demo/{app_key}/callback"
     if transaction.redirect_uri != redirect_uri:
         raise HTTPException(status_code=400, detail="OAuth callback URL does not match the login request.")
     if error:

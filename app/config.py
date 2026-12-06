@@ -22,7 +22,6 @@ class Settings(BaseSettings):
     AUTH_CODE_EXPIRE_SECONDS: int = 300
     REFRESH_TOKEN_EXPIRE_DAYS: int = 30
 
-    # Admin console route; access is enforced by admin authentication and role checks.
     ADMIN_SECRET_ROUTE: str = "/secure-admin-panel"
 
     # Biometric Settings (YuNet + SFace CNN)
@@ -42,7 +41,7 @@ class Settings(BaseSettings):
     DATABASE_URL: str = "sqlite:///./secure_login.db"
 
     # Server Network
-    PUBLIC_SITE_URL: str = "https://example.com"
+    PUBLIC_SITE_URL: str = "https://secure-login-dwu4.onrender.com"
     HOST: str = "127.0.0.1"
     PORT: int = 8000
     CORS_ALLOWED_ORIGINS: List[str] = Field(default_factory=list)
